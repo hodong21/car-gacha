@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>차갤 자동차 가챠 v3</title>
+<style>
+:root{
+  --bg:#080a0f;--panel:#161b25;--text:#f5f7fb;--muted:#9aa6b7;
+  --common:#a8b0bc;--rare:#48a6ff;--epic:#aa6cff;--legend:#ffc444;--mythic:#ff4f91;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR",sans-serif;
+  background:
+    radial-gradient(circle at 50% -10%,#273149 0,#111621 32%,#080a0f 70%);
+}
+.wrap{max-width:900px;margin:auto;padding:24px}
+h1{margin:0 0 8px;font-size:clamp(30px,6vw,52px)}
+.sub{color:var(--muted);line-height:1.6;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:#ffffff0b;border:1px solid #ffffff12;padding:13px;border-radius:15px}
+.stat b{display:block;font-size:20px;margin-top:4px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+button{
+  border:0;border-radius:14px;padding:14px 20px;font-weight:900;cursor:pointer;
+  background:#f2f5fb;color:#11141a;box-shadow:0 8px 24px #0007;
+}
+button.primary{background:linear-gradient(135deg,#ffe06b,#ff8d41);font-size:17px}
+button.danger{background:#292f3b;color:white}
+button:disabled{opacity:.55;cursor:wait}
+.stage{
+  min-height:540px;background:#ffffff08;border:1px solid #ffffff12;border-radius:25px;
+  display:grid;place-items:center;padding:22px;overflow:hidden;position:relative;
+}
+.empty{text-align:center;color:var(--muted);line-height:1.75}
+.reveal{text-align:center;width:100%;max-width:650px;position:relative;z-index:5}
+.hype{font-size:clamp(23px,5vw,42px);font-weight:1000;animation:pop .5s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.5)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes flash{
+  0%,100%{filter:brightness(1);box-shadow:0 0 0 transparent}
+  50%{filter:brightness(2.2);box-shadow:0 0 110px #fff9,inset 0 0 80px #fff3}
+}
+@keyframes rainbow{
+  0%{filter:hue-rotate(0deg) brightness(1.3)}
+  100%{filter:hue-rotate(360deg) brightness(1.3)}
+}
+@keyframes fall{to{transform:translateY(620px) rotate(700deg);opacity:0}}
+@keyframes rays{to{transform:rotate(360deg)}}
+.stage.flash{animation:flash .55s ease-in-out 3}
+.stage.shake{animation:shake .22s linear 4}
+.stage.rainbow{animation:rainbow .85s linear infinite}
+.rays{
+  position:absolute;width:720px;height:720px;border-radius:50%;opacity:.8;
+  background:repeating-conic-gradient(from 0deg,#ffffff00 0 8deg,#ffffff2a 9deg 14deg);
+  animation:rays 4s linear infinite;
+}
+.glow{
+  position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,#fff9 0,#ffd96655 25%,transparent 66%);
+  animation:pulse .7s ease-in-out infinite;
+}
+.particle{
+  position:absolute;top:-30px;width:10px;height:18px;border-radius:3px;
+  background:white;box-shadow:0 0 14px white;animation:fall 1.7s linear forwards;
+}
+.silhouette{
+  width:310px;height:128px;margin:25px auto 13px;border-radius:55% 55% 22% 22%;
+  background:linear-gradient(#fff,#9299a5);filter:blur(6px);
+  box-shadow:0 0 60px #fff8;position:relative;
+}
+.silhouette:before,.silhouette:after{
+  content:"";position:absolute;bottom:-18px;width:50px;height:50px;border-radius:50%;background:#111;
+}
+.silhouette:before{left:38px}.silhouette:after{right:38px}
+.card{
+  text-align:left;border-radius:22px;padding:23px;background:#181d26;border:3px solid var(--common);
+  box-shadow:0 18px 46px #0009;animation:pop .45s ease both;position:relative;overflow:hidden
+}
+.card:after{
+  content:"";position:absolute;inset:-80%;background:linear-gradient(120deg,transparent 42%,#ffffff35 50%,transparent 58%);
+  animation:shine 2.1s ease-in-out infinite
+}
+@keyframes shine{from{transform:translateX(-20%) rotate(12deg)}to{transform:translateX(40%) rotate(12deg)}}
+.card.rare{border-color:var(--rare)}
+.card.epic{border-color:var(--epic)}
+.card.legend{border-color:var(--legend);box-shadow:0 0 42px #ffc44455}
+.card.mythic{border-color:var(--mythic);box-shadow:0 0 55px #ff4f9166}
+.grade{font-size:13px;font-weight:1000;letter-spacing:.12em}
+.name{font-size:clamp(28px,6vw,47px);font-weight:1000;margin:8px 0 14px}
+.meta{font-size:16px;color:#c9d2e1;line-height:1.65}
+.report{margin-top:16px;display:grid;gap:8px}
+.report-row{padding:10px 12px;border-radius:12px;background:#ffffff0d;font-size:15px}
+.report-row.good{border-left:4px solid #78df91}
+.report-row.bad{border-left:4px solid #ff7474}
+.report-row.mid{border-left:4px solid #ffd36e}
+.verdict{margin-top:16px;font-size:22px;font-weight:1000}
+.history{margin-top:22px}
+.history h2{font-size:19px;margin:0 0 10px}
+.history-list{display:grid;gap:8px}
+.history-item{
+  background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;
+  padding:11px 13px;display:flex;justify-content:space-between;gap:12px
+}
+.history-item small{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:16px}
+@media(max-width:650px){
+  .stats{grid-template-columns:1fr}
+  .stage{min-height:500px;padding:15px}
+  .silhouette{width:225px;height:95px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 차갤 자동차 가챠 v3</h1>
+  <div class="sub">
+    반짝임은 더 강하게, 성능기록부는 더 길게, 뒤통수는 더 아프게.<br>
+    좋은 차가 나왔다고 좋아하지 마십시오. 아직 보험이력 조회가 남았습니다.
+  </div>
+
+  <div class="stats">
+    <div class="stat">총 뽑기<b id="pulls">0회</b></div>
+    <div class="stat">보유 차종<b id="owned">0대</b></div>
+    <div class="stat">최고 등급<b id="best">없음</b></div>
+  </div>
+
+  <div class="controls">
+    <button id="pullBtn" class="primary" onclick="startPull()">자동차 1회 뽑기</button>
+    <button class="danger" onclick="resetGame()">기록 초기화</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="empty">버튼을 누르면 차량 한 대가 출고됩니다.<br>※ 반짝임과 차량 상태는 아무 관계가 없습니다.</div>
+  </div>
+
+  <div class="history">
+    <h2>최근 출고 기록</h2>
+    <div class="history-list" id="history"></div>
+  </div>
+  <div class="note">진행 기록은 이 브라우저에 저장됩니다.</div>
+</div>
+
+<script>
+const cars = [
+{name:"기아 모닝 JA",grade:"common",hype:"작은 차체에서 포르쉐의 기운이...",p:1},
+{name:"쉐보레 스파크",grade:"common",hype:"경차 최강자의 실루엣",p:1},
+{name:"르노삼성 SM3",grade:"common",hype:"프랑스 감성의 정체가 드러난다",p:1},
+{name:"현대 아반떼 MD",grade:"common",hype:"국민 스포츠 세단의 등장",p:1},
+{name:"기아 K3",grade:"common",hype:"사회초년생의 심장이 뛴다",p:1},
+{name:"현대 쏘나타 YF",grade:"common",hype:"한 시대를 풍미한 디자인",p:1},
+{name:"르노 SM5 뉴임프레션",grade:"common",hype:"승차감 장인의 기운",p:1},
+{name:"쉐보레 크루즈",grade:"common",hype:"묵직한 차체가 느껴진다",p:1},
+{name:"현대 i30",grade:"common",hype:"유럽 전략형 해치백 등장",p:1},
+{name:"기아 레이",grade:"common",hype:"공간 마법이 시작된다",p:1},
+{name:"현대 그랜저 HG",grade:"rare",hype:"회장님 차의 아우라",p:2},
+{name:"기아 K5 DL3",grade:"rare",hype:"과학의 힘이 모인다",p:2},
+{name:"현대 아반떼 N",grade:"rare",hype:"배기음이 점점 가까워진다",p:2},
+{name:"제네시스 G80",grade:"rare",hype:"국산 대형 세단의 품격",p:2},
+{name:"기아 카니발 KA4",grade:"rare",hype:"아빠들의 드림카가 온다",p:2},
+{name:"현대 팰리세이드",grade:"rare",hype:"거대한 패밀리 SUV의 그림자",p:2},
+{name:"쌍용 렉스턴 스포츠",grade:"rare",hype:"적재함에서 야성이 느껴진다",p:2},
+{name:"토요타 캠리 하이브리드",grade:"rare",hype:"연비의 신이 강림한다",p:2},
+{name:"혼다 어코드",grade:"rare",hype:"내구성 괴물의 기척",p:2},
+{name:"폭스바겐 파사트 GT",grade:"rare",hype:"독일 감성의 문이 열린다",p:2},
+{name:"기아 스팅어 3.3T",grade:"epic",hype:"후륜 6기통의 기운!",p:3},
+{name:"제네시스 G70 3.3T",grade:"epic",hype:"국산 고성능 세단 등장 예고",p:3},
+{name:"BMW M340i",grade:"epic",hype:"독일 3사의 엠블럼이 보인다",p:3},
+{name:"폭스바겐 골프 R",grade:"epic",hype:"작은 차체에 괴물이 숨었다",p:3},
+{name:"토요타 GR 수프라",grade:"epic",hype:"JDM 전설의 후계자",p:3},
+{name:"BMW 530i",grade:"epic",hype:"강남 출퇴근의 정석이 온다",p:3},
+{name:"메르세데스-벤츠 E450",grade:"epic",hype:"삼각별이 선명해진다",p:3},
+{name:"아우디 S5 스포트백",grade:"epic",hype:"콰트로의 기운이 감돈다",p:3},
+{name:"테슬라 모델 3 퍼포먼스",grade:"epic",hype:"전기 모터가 조용히 분노한다",p:3},
+{name:"렉서스 ES300h",grade:"epic",hype:"정숙함 그 자체가 다가온다",p:3},
+{name:"포드 머스탱 GT",grade:"epic",hype:"V8 머슬카의 포효",p:3},
+{name:"현대 아이오닉 5 N",grade:"epic",hype:"전기차인데 변속음이 들린다",p:3},
+{name:"메르세데스-벤츠 S580",grade:"legend",hype:"황금빛 삼각별... 설마 S클래스?",p:4},
+{name:"BMW M3 G80",grade:"legend",hype:"세로형 키드니 그릴이 번쩍인다",p:4},
+{name:"포르쉐 911 카레라 S",grade:"legend",hype:"수평대향 엔진음이 들린다",p:4},
+{name:"닛산 GT-R R35",grade:"legend",hype:"고질라가 깨어난다",p:4},
+{name:"메르세데스-AMG GT",grade:"legend",hype:"AMG 배기음이 차고를 울린다",p:4},
+{name:"BMW M5 CS",grade:"legend",hype:"슈퍼세단의 왕이 모습을 드러낸다",p:4},
+{name:"아우디 RS6 아반트",grade:"legend",hype:"패밀리카처럼 생긴 괴물",p:4},
+{name:"포르쉐 타이칸 터보 S",grade:"legend",hype:"전기 포르쉐의 섬광",p:4},
+{name:"페라리 458 이탈리아",grade:"legend",hype:"자연흡기 V8의 비명",p:4},
+{name:"람보르기니 우라칸",grade:"legend",hype:"쐐기형 실루엣이 번쩍인다",p:4},
+{name:"렉서스 LFA",grade:"mythic",hype:"V10 천사의 합창이 시작된다",p:5},
+{name:"페라리 F40",grade:"mythic",hype:"붉은 전설이 모습을 드러낸다",p:5},
+{name:"맥라렌 F1",grade:"mythic",hype:"센터 시트의 전설...?",p:5},
+{name:"람보르기니 레벤톤",grade:"mythic",hype:"전투기 같은 실루엣",p:5},
+{name:"현대 포니 1세대",grade:"mythic",hype:"대한민국 자동차 역사가 열린다",p:5},
+{name:"포르쉐 카레라 GT",grade:"mythic",hype:"V10 수동의 전설이 온다",p:5},
+{name:"부가티 시론",grade:"mythic",hype:"16기통 괴물이 깨어난다",p:5},
+{name:"코닉세그 예스코",grade:"mythic",hype:"하이퍼카의 문이 열린다",p:5}
+];
+
+const reportPools = {
+owner:[
+["할아버지 1인 신조 · 지하주차장 보관","good"],["정비사 1인 신조 · 예방정비 완료","good"],
+["대표이사 의전차 · 기사 관리","good"],["출퇴근만 한 직장인 1인 신조","mid"],
+["차갤 고닉 소유 · 순정이라고 주장","mid"],["20대 카푸어 3대 차주","bad"],
+["렌터카 법인 다수 이용","bad"],["대리운전 기사 출신 매물","mid"],
+["주말 세컨카로만 운행","good"],["배달업 종사자 소유 이력","bad"]
+],
+accident:[
+["완전 무사고 · 단순교환 없음","good"],["범퍼 단순교환 1회","mid"],
+["보험처리 2회 · 경미한 접촉","mid"],["전손 처리 이력 1회","bad"],
+["사고 6회 · 교환 11판","bad"],["침수 전손 후 복원 의심","bad"],
+["골격 교환 없음 · 외판만 교체","good"],["차대번호 주변 용접 흔적","bad"],
+["주차장 문콕만 다수","mid"],["보험이력 0원 · 현금수리 의심","bad"]
+],
+maintenance:[
+["엔진오일 5천km마다 교체","good"],["소모품 전부 교체 완료","good"],
+["미션오일 교체 기록 없음","bad"],["엔진 보링 완료 · 경고등 상시","bad"],
+["최근 타이어 4짝 신품","good"],["브레이크 패드 한계치","bad"],
+["정비내역서 4cm 두께","good"],["센터 방문 이력은 많은데 이유 불명","mid"],
+["냉각수 누수 흔적 있음","bad"],["에어컨만큼은 북극급","good"]
+],
+tuning:[
+["완전 순정 상태","good"],["정품 풀옵션 · 순정 유지","good"],
+["팝콘맵 · 배기 구조변경 미완료","bad"],["맵핑 1단계 · 순정이라고 우김","mid"],
+["에어서스 · 차고 높이 랜덤","bad"],["휠 네 짝 모두 다른 브랜드","bad"],
+["희귀 순정 색상","good"],["랩핑 제거 전 원색 확인 불가","mid"],
+["N 퍼포먼스 파츠 풀장착","good"],["사제 앰비언트 무지개 모드","mid"]
+],
+usage:[
+["누적 주행거리 대비 상태 우수","good"],["고속도로 장거리 위주 운행","good"],
+["서킷은 딱 세 번만 감","mid"],["택시 부활 · 미터기 자국 선명","bad"],
+["침수 의심 · 방향제 9개","bad"],["세차장 사장님 관리차","good"],
+["겨울철 염화칼슘 방치","bad"],["차박 전용으로 사용","mid"],
+["출고 비닐 일부 남아 있음","good"],["드리프트 연습차 이력","bad"]
+],
+paper:[
+["성능기록부와 실차 상태 일치","good"],["성능기록부 일부 누락","bad"],
+["판매자 설명과 거의 일치","good"],["딜러가 설명할 때 눈을 피함","bad"],
+["계약서 특약이 유난히 많음","bad"],["자동차등록증 상태 깨끗","good"],
+["압류·저당 없음","good"],["압류 해제 당일 출고","mid"],
+["키 2개 모두 보유","good"],["키 1개 · 나머지는 전차주가 분실","mid"]
+]
+};
+
+const verdicts={
+good:[
+"이건 고민하면 다음 사람이 가져간다","오늘 안 사면 내일 후회한다","차갤 일동 기립박수",
+"딜러가 가격 잘못 올린 것 같다","실매물 맞는지부터 의심해야 한다","이 정도면 바로 명의이전 가능",
+"와이프 몰래 계약서부터 써라","이 매물은 댓글보다 계약이 먼저다","성능기록부가 이렇게 깨끗할 수가 있나",
+"차보다 전차주를 칭찬해야 한다"
+],
+mid:[
+"가격만 맞으면 한 번은 보러 간다","딜러 말 절반만 믿고 고민 가능","정비비 200만 원 빼주면 생각한다",
+"사는 순간 차갤에 인증글부터 써야 한다","좋은 건지 나쁜 건지 애매해서 더 무섭다",
+"한 번 타보고 경고등부터 확인하자","이성은 말리는데 감성은 계약 중이다",
+"매물은 괜찮은데 딜러가 수상하다","보험이력 한 번 더 조회하고 결정",
+"친구에게 추천은 못 하지만 나는 고민한다"
+],
+bad:[
+"딜러가 먼저 웃는 매물","빛 좋은 개살구 확정","차값보다 정비비가 더 무섭다",
+"이건 차가 아니라 프로젝트카다","가져오는 순간 정비소 VIP 확정","폐차장이 더 관심 가질 매물",
+"삼각별보다 전손 이력이 더 빛난다","시승보다 견인차 번호부터 저장하자",
+"싸다고 샀다가 집안 분위기까지 침수된다","차갤에 올리면 댓글 300개 보장",
+"72개월 할부보다 수리 기간이 길다","이 차의 진짜 옵션은 보험사 직원이다"
+]
+};
+
+const gradeNames={common:"일반",rare:"레어",epic:"에픽",legend:"레전드",mythic:"신화"};
+const rank={common:1,rare:2,epic:3,legend:4,mythic:5};
+let state=JSON.parse(localStorage.getItem("carGachaV3State")||'{"pulls":0,"owned":{},"history":[]}');
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function chooseGrade(){
+ const r=Math.random()*100;
+ if(r<1)return"mythic"; if(r<6)return"legend"; if(r<19)return"epic"; if(r<45)return"rare"; return"common";
+}
+function randomReport(pool){const x=pick(pool);return{text:x[0],type:x[1]}}
+function makeCar(){
+ const grade=chooseGrade(), car=pick(cars.filter(c=>c.grade===grade));
+ const colors=["흰색","검정","은색","쥐색","진주색","빨강","파랑","아일 오브 맨 그린","택시 노랑","애매한 카키","랩핑 벗기면 모름","브론즈 메탈릭","보라색 랩핑"];
+ let rows=[
+  ["소유 이력",randomReport(reportPools.owner)],
+  ["사고·보험",randomReport(reportPools.accident)],
+  ["정비 상태",randomReport(reportPools.maintenance)],
+  ["튜닝 상태",randomReport(reportPools.tuning)],
+  ["사용 이력",randomReport(reportPools.usage)],
+  ["서류 상태",randomReport(reportPools.paper)]
+ ];
+ if(car.p>=4 && Math.random()<.42){
+   const idx=Math.floor(Math.random()*rows.length);
+   const bads=[...reportPools.owner,...reportPools.accident,...reportPools.maintenance,...reportPools.tuning,...reportPools.usage,...reportPools.paper].filter(x=>x[1]==="bad");
+   const b=pick(bads); rows[idx]=[rows[idx][0],{text:b[0],type:"bad"}];
+ }
+ const score=rows.reduce((s,r)=>s+(r[1].type==="good"?1:r[1].type==="bad"?-1:0),0);
+ const conditionType=score>=3?"good":score<=-2?"bad":"mid";
+ const km=Math.floor(Math.random()*260000), color=pick(colors);
+ const dup=!!state.owned[car.name]; state.owned[car.name]=(state.owned[car.name]||0)+1;
+ return {...car,rows,conditionType,km,color,dup,count:state.owned[car.name]};
+}
+function particles(){
+ let html="";
+ for(let i=0;i<34;i++){
+   const left=Math.random()*100, delay=Math.random()*.5, dur=1.1+Math.random()*1.2;
+   html+=`<i class="particle" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s"></i>`;
+ }
+ return html;
+}
+async function startPull(){
+ const btn=document.getElementById("pullBtn"), stage=document.getElementById("stage");
+ btn.disabled=true;
+ const car=makeCar();
+ stage.className="stage";
+ stage.innerHTML=`<div class="rays"></div><div class="glow"></div>${particles()}<div class="reveal"><div class="hype">스마트키를 인식했습니다...</div></div>`;
+ await sleep(850);
+
+ stage.className="stage flash";
+ stage.innerHTML=`<div class="rays"></div><div class="glow"></div>${particles()}<div class="reveal">
+ <div class="hype">${car.hype}</div><div class="silhouette"></div>
+ <div style="color:#d6ddea;font-weight:800">보험이력 및 성능기록부 조회 중...</div></div>`;
+ await sleep(1900);
+
+ stage.className=car.grade==="mythic"?"stage rainbow":car.conditionType==="bad"?"stage shake":"stage";
+ stage.innerHTML=`<div class="reveal"><div class="card ${car.grade}">
+ <div class="grade">${gradeNames[car.grade]} 등급${car.dup?` · 중복 x${car.count}`:""}</div>
+ <div class="name">${car.name}</div>
+ <div class="meta">외장색: ${car.color}<br>주행거리: ${car.km.toLocaleString()}km</div>
+ <div class="report">${car.rows.map(r=>`<div class="report-row ${r[1].type}"><b>${r[0]}</b> · ${r[1].text}</div>`).join("")}</div>
+ <div class="verdict">${pick(verdicts[car.conditionType])}</div>
+ </div></div>`;
+
+ state.pulls++;
+ state.history.unshift({name:car.name,grade:car.grade,verdict:pick(verdicts[car.conditionType])});
+ state.history=state.history.slice(0,10);
+ save();renderStats();renderHistory();
+ await sleep(500);stage.classList.remove("rainbow");
+ btn.disabled=false;
+}
+function renderStats(){
+ const names=Object.keys(state.owned);let best=null;
+ names.forEach(n=>{const c=cars.find(x=>x.name===n);if(c&&(!best||rank[c.grade]>rank[best.grade]))best=c});
+ document.getElementById("pulls").textContent=state.pulls+"회";
+ document.getElementById("owned").textContent=names.length+"대";
+ document.getElementById("best").textContent=best?gradeNames[best.grade]:"없음";
+}
+function renderHistory(){
+ const el=document.getElementById("history");
+ el.innerHTML=state.history.length?state.history.map(x=>`<div class="history-item"><div><b>${x.name}</b><br><small>${x.verdict}</small></div><div>${gradeNames[x.grade]}</div></div>`).join(""):'<div class="empty">아직 출고 기록이 없습니다.</div>';
+}
+function save(){localStorage.setItem("carGachaV3State",JSON.stringify(state))}
+function resetGame(){
+ if(confirm("뽑기 기록을 전부 초기화할까요?")){
+  state={pulls:0,owned:{},history:[]};save();
+  document.getElementById("stage").innerHTML='<div class="empty">기록이 초기화되었습니다.</div>';
+  renderStats();renderHistory();
+ }
+}
+renderStats();renderHistory();
+</script>
+</body>
+</html>
