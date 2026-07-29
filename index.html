@@ -3,362 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>차갤 자동차 가챠 v3</title>
+<title>차갤 중고차 가챠 v3.5</title>
 <style>
-:root{
-  --bg:#080a0f;--panel:#161b25;--text:#f5f7fb;--muted:#9aa6b7;
-  --common:#a8b0bc;--rare:#48a6ff;--epic:#aa6cff;--legend:#ffc444;--mythic:#ff4f91;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;color:var(--text);
-  font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR",sans-serif;
-  background:
-    radial-gradient(circle at 50% -10%,#273149 0,#111621 32%,#080a0f 70%);
-}
-.wrap{max-width:900px;margin:auto;padding:24px}
-h1{margin:0 0 8px;font-size:clamp(30px,6vw,52px)}
-.sub{color:var(--muted);line-height:1.6;margin-bottom:18px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
-.stat{background:#ffffff0b;border:1px solid #ffffff12;padding:13px;border-radius:15px}
-.stat b{display:block;font-size:20px;margin-top:4px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-button{
-  border:0;border-radius:14px;padding:14px 20px;font-weight:900;cursor:pointer;
-  background:#f2f5fb;color:#11141a;box-shadow:0 8px 24px #0007;
-}
-button.primary{background:linear-gradient(135deg,#ffe06b,#ff8d41);font-size:17px}
-button.danger{background:#292f3b;color:white}
-button:disabled{opacity:.55;cursor:wait}
-.stage{
-  min-height:540px;background:#ffffff08;border:1px solid #ffffff12;border-radius:25px;
-  display:grid;place-items:center;padding:22px;overflow:hidden;position:relative;
-}
-.empty{text-align:center;color:var(--muted);line-height:1.75}
-.reveal{text-align:center;width:100%;max-width:650px;position:relative;z-index:5}
-.hype{font-size:clamp(23px,5vw,42px);font-weight:1000;animation:pop .5s ease both}
-@keyframes pop{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.5)}}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-@keyframes flash{
-  0%,100%{filter:brightness(1);box-shadow:0 0 0 transparent}
-  50%{filter:brightness(2.2);box-shadow:0 0 110px #fff9,inset 0 0 80px #fff3}
-}
-@keyframes rainbow{
-  0%{filter:hue-rotate(0deg) brightness(1.3)}
-  100%{filter:hue-rotate(360deg) brightness(1.3)}
-}
-@keyframes fall{to{transform:translateY(620px) rotate(700deg);opacity:0}}
-@keyframes rays{to{transform:rotate(360deg)}}
-.stage.flash{animation:flash .55s ease-in-out 3}
-.stage.shake{animation:shake .22s linear 4}
-.stage.rainbow{animation:rainbow .85s linear infinite}
-.rays{
-  position:absolute;width:720px;height:720px;border-radius:50%;opacity:.8;
-  background:repeating-conic-gradient(from 0deg,#ffffff00 0 8deg,#ffffff2a 9deg 14deg);
-  animation:rays 4s linear infinite;
-}
-.glow{
-  position:absolute;width:420px;height:420px;border-radius:50%;
-  background:radial-gradient(circle,#fff9 0,#ffd96655 25%,transparent 66%);
-  animation:pulse .7s ease-in-out infinite;
-}
-.particle{
-  position:absolute;top:-30px;width:10px;height:18px;border-radius:3px;
-  background:white;box-shadow:0 0 14px white;animation:fall 1.7s linear forwards;
-}
-.silhouette{
-  width:310px;height:128px;margin:25px auto 13px;border-radius:55% 55% 22% 22%;
-  background:linear-gradient(#fff,#9299a5);filter:blur(6px);
-  box-shadow:0 0 60px #fff8;position:relative;
-}
-.silhouette:before,.silhouette:after{
-  content:"";position:absolute;bottom:-18px;width:50px;height:50px;border-radius:50%;background:#111;
-}
-.silhouette:before{left:38px}.silhouette:after{right:38px}
-.card{
-  text-align:left;border-radius:22px;padding:23px;background:#181d26;border:3px solid var(--common);
-  box-shadow:0 18px 46px #0009;animation:pop .45s ease both;position:relative;overflow:hidden
-}
-.card:after{
-  content:"";position:absolute;inset:-80%;background:linear-gradient(120deg,transparent 42%,#ffffff35 50%,transparent 58%);
-  animation:shine 2.1s ease-in-out infinite
-}
-@keyframes shine{from{transform:translateX(-20%) rotate(12deg)}to{transform:translateX(40%) rotate(12deg)}}
-.card.rare{border-color:var(--rare)}
-.card.epic{border-color:var(--epic)}
-.card.legend{border-color:var(--legend);box-shadow:0 0 42px #ffc44455}
-.card.mythic{border-color:var(--mythic);box-shadow:0 0 55px #ff4f9166}
-.grade{font-size:13px;font-weight:1000;letter-spacing:.12em}
-.name{font-size:clamp(28px,6vw,47px);font-weight:1000;margin:8px 0 14px}
-.meta{font-size:16px;color:#c9d2e1;line-height:1.65}
-.report{margin-top:16px;display:grid;gap:8px}
-.report-row{padding:10px 12px;border-radius:12px;background:#ffffff0d;font-size:15px}
-.report-row.good{border-left:4px solid #78df91}
-.report-row.bad{border-left:4px solid #ff7474}
-.report-row.mid{border-left:4px solid #ffd36e}
-.verdict{margin-top:16px;font-size:22px;font-weight:1000}
-.history{margin-top:22px}
-.history h2{font-size:19px;margin:0 0 10px}
-.history-list{display:grid;gap:8px}
-.history-item{
-  background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;
-  padding:11px 13px;display:flex;justify-content:space-between;gap:12px
-}
-.history-item small{color:var(--muted)}
-.note{font-size:12px;color:var(--muted);margin-top:16px}
-@media(max-width:650px){
-  .stats{grid-template-columns:1fr}
-  .stage{min-height:500px;padding:15px}
-  .silhouette{width:225px;height:95px}
-}
+:root{--bg:#07090e;--panel:#121722;--text:#f5f7fb;--muted:#9aa6b7;--good:#78e08f;--mid:#ffd36d;--bad:#ff7676}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#26324a 0,#101722 33%,#07090e 72%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR",sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:22px} h1{margin:0;font-size:clamp(30px,6vw,54px)} .sub{color:var(--muted);line-height:1.6;margin:8px 0 16px}
+.top{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:14px}.stat{background:#ffffff0b;border:1px solid #ffffff12;padding:12px;border-radius:14px}.stat b{display:block;font-size:19px;margin-top:3px}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:15px}button{border:0;border-radius:13px;padding:13px 16px;font-weight:900;cursor:pointer;background:#eef2f8;color:#11151c;box-shadow:0 7px 22px #0008}.primary{background:linear-gradient(135deg,#ffe06b,#ff8e42)}.dark{background:#282f3b;color:#fff}.coin{background:linear-gradient(135deg,#7ef0c8,#52a8ff)}button:disabled{opacity:.55}
+.stage{min-height:620px;position:relative;overflow:hidden;border-radius:24px;background:#ffffff08;border:1px solid #ffffff12;display:grid;place-items:center;padding:20px}.empty{text-align:center;color:var(--muted);line-height:1.7}.reveal{width:100%;max-width:760px;position:relative;z-index:5}
+@keyframes pop{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes fall{to{transform:translateY(700px) rotate(800deg);opacity:0}}@keyframes flash{50%{filter:brightness(2.4);box-shadow:0 0 120px #fff9,inset 0 0 90px #fff3}}@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}@keyframes shine{from{transform:translateX(-80%) skewX(-20deg)}to{transform:translateX(180%) skewX(-20deg)}}
+.stage.flash{animation:flash .55s ease-in-out 3}.stage.shake{animation:shake .18s linear 5}.rays{position:absolute;width:900px;height:900px;border-radius:50%;background:repeating-conic-gradient(#ffffff00 0 8deg,#ffffff25 9deg 14deg);animation:spin 4s linear infinite}.glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,#fff9 0,#ffd96650 25%,transparent 67%)}.particle{position:absolute;top:-30px;width:9px;height:18px;border-radius:3px;background:white;box-shadow:0 0 14px white;animation:fall 1.7s linear forwards}
+.hype{text-align:center;font-size:clamp(24px,5vw,42px);font-weight:1000;animation:pop .5s ease both}.dealer{text-align:center;margin-top:12px;color:#ffd985;font-weight:900}
+.card{background:#161c27;border:3px solid #aab2bf;border-radius:22px;padding:20px;box-shadow:0 20px 50px #000a;animation:pop .45s ease both;position:relative;overflow:hidden}.card:after{content:"";position:absolute;inset:-30%;width:35%;background:#ffffff30;animation:shine 2.2s infinite;pointer-events:none}.card.rare{border-color:#4aa6ff}.card.epic{border-color:#aa6cff}.card.legend{border-color:#ffc443;box-shadow:0 0 42px #ffc44355}.card.mythic{border-color:#ff4f91;box-shadow:0 0 58px #ff4f9166}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}.vehicle-art{border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#263248,#111722);min-height:260px;display:grid;place-items:center;border:1px solid #ffffff18}.vehicle-art svg{width:100%;height:auto;display:block}.grade{font-size:12px;font-weight:1000;letter-spacing:.12em}.name{font-size:clamp(26px,5vw,43px);font-weight:1000;margin:7px 0 10px}.meta{color:#cbd4e2;line-height:1.65}.dealerbox{margin-top:12px;padding:11px;border-radius:12px;background:#ffffff0d;color:#ffd985;font-weight:800}
+.report{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.row{padding:10px 11px;border-radius:11px;background:#ffffff0c;font-size:14px}.row.good{border-left:4px solid var(--good)}.row.mid{border-left:4px solid var(--mid)}.row.bad{border-left:4px solid var(--bad)}.verdict{margin-top:16px;font-size:22px;font-weight:1000}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.small{padding:10px 13px}
+.tabs{display:flex;gap:8px;margin-top:20px}.panel{margin-top:10px;background:#ffffff07;border:1px solid #ffffff10;border-radius:16px;padding:14px}.history-list,.collection-grid{display:grid;gap:8px}.history-item{background:#ffffff08;border-radius:11px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px}.history-item small{color:var(--muted)}.collection-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.collect{background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;padding:10px}.collect b{display:block}.collect small{color:var(--muted)}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#ffffff12;font-size:11px;margin-left:5px}.fake{font-size:clamp(30px,6vw,55px);font-weight:1000;text-align:center;color:#ff7d7d}.fake-sub{text-align:center;color:#d7dfeb;line-height:1.7;margin-top:14px}
+@media(max-width:760px){.top{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.report{grid-template-columns:1fr}.stage{min-height:570px}.vehicle-art{min-height:210px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🚗 차갤 자동차 가챠 v3</h1>
-  <div class="sub">
-    반짝임은 더 강하게, 성능기록부는 더 길게, 뒤통수는 더 아프게.<br>
-    좋은 차가 나왔다고 좋아하지 마십시오. 아직 보험이력 조회가 남았습니다.
-  </div>
-
-  <div class="stats">
-    <div class="stat">총 뽑기<b id="pulls">0회</b></div>
-    <div class="stat">보유 차종<b id="owned">0대</b></div>
-    <div class="stat">최고 등급<b id="best">없음</b></div>
-  </div>
-
-  <div class="controls">
-    <button id="pullBtn" class="primary" onclick="startPull()">자동차 1회 뽑기</button>
-    <button class="danger" onclick="resetGame()">기록 초기화</button>
-  </div>
-
-  <div class="stage" id="stage">
-    <div class="empty">버튼을 누르면 차량 한 대가 출고됩니다.<br>※ 반짝임과 차량 상태는 아무 관계가 없습니다.</div>
-  </div>
-
-  <div class="history">
-    <h2>최근 출고 기록</h2>
-    <div class="history-list" id="history"></div>
-  </div>
-  <div class="note">진행 기록은 이 브라우저에 저장됩니다.</div>
+<h1>🚗 차갤 중고차 가챠 v3.5</h1>
+<div class="sub">V4의 화려한 연출 + V5의 코인·도감·딜러·허위매물을 한 번에 합쳤습니다.<br>사진처럼 보이는 차량 일러스트는 차종·색상·등급에 맞춰 매번 자동 생성됩니다.</div>
+<div class="top">
+<div class="stat">보유 코인<b id="coins">0원</b></div>
+<div class="stat">총 뽑기<b id="pulls">0회</b></div>
+<div class="stat">보유 차종<b id="owned">0대</b></div>
+<div class="stat">천장까지<b id="pity">50회</b></div>
+<div class="stat">최고 등급<b id="best">없음</b></div>
 </div>
-
+<div class="controls">
+<button id="pullBtn" class="primary" onclick="startPull()">중고차 매물 조회 · 500만원</button>
+<button class="coin" onclick="dailyBonus()">오늘의 딜러 지원금</button>
+<button class="dark" onclick="showTab('collection')">차량 도감</button>
+<button class="dark" onclick="showTab('history')">최근 기록</button>
+<button class="dark" onclick="resetGame()">초기화</button>
+</div>
+<div class="stage" id="stage"><div class="empty">매물을 조회하면 딜러가 차량을 한 대 보여줍니다.<br>※ 차량 사진이 좋아 보여도 보험이력은 따로 확인하십시오.</div></div>
+<div class="tabs"></div>
+<div class="panel" id="below"></div>
+</div>
 <script>
-const cars = [
-{name:"기아 모닝 JA",grade:"common",hype:"작은 차체에서 포르쉐의 기운이...",p:1},
-{name:"쉐보레 스파크",grade:"common",hype:"경차 최강자의 실루엣",p:1},
-{name:"르노삼성 SM3",grade:"common",hype:"프랑스 감성의 정체가 드러난다",p:1},
-{name:"현대 아반떼 MD",grade:"common",hype:"국민 스포츠 세단의 등장",p:1},
-{name:"기아 K3",grade:"common",hype:"사회초년생의 심장이 뛴다",p:1},
-{name:"현대 쏘나타 YF",grade:"common",hype:"한 시대를 풍미한 디자인",p:1},
-{name:"르노 SM5 뉴임프레션",grade:"common",hype:"승차감 장인의 기운",p:1},
-{name:"쉐보레 크루즈",grade:"common",hype:"묵직한 차체가 느껴진다",p:1},
-{name:"현대 i30",grade:"common",hype:"유럽 전략형 해치백 등장",p:1},
-{name:"기아 레이",grade:"common",hype:"공간 마법이 시작된다",p:1},
-{name:"현대 그랜저 HG",grade:"rare",hype:"회장님 차의 아우라",p:2},
-{name:"기아 K5 DL3",grade:"rare",hype:"과학의 힘이 모인다",p:2},
-{name:"현대 아반떼 N",grade:"rare",hype:"배기음이 점점 가까워진다",p:2},
-{name:"제네시스 G80",grade:"rare",hype:"국산 대형 세단의 품격",p:2},
-{name:"기아 카니발 KA4",grade:"rare",hype:"아빠들의 드림카가 온다",p:2},
-{name:"현대 팰리세이드",grade:"rare",hype:"거대한 패밀리 SUV의 그림자",p:2},
-{name:"쌍용 렉스턴 스포츠",grade:"rare",hype:"적재함에서 야성이 느껴진다",p:2},
-{name:"토요타 캠리 하이브리드",grade:"rare",hype:"연비의 신이 강림한다",p:2},
-{name:"혼다 어코드",grade:"rare",hype:"내구성 괴물의 기척",p:2},
-{name:"폭스바겐 파사트 GT",grade:"rare",hype:"독일 감성의 문이 열린다",p:2},
-{name:"기아 스팅어 3.3T",grade:"epic",hype:"후륜 6기통의 기운!",p:3},
-{name:"제네시스 G70 3.3T",grade:"epic",hype:"국산 고성능 세단 등장 예고",p:3},
-{name:"BMW M340i",grade:"epic",hype:"독일 3사의 엠블럼이 보인다",p:3},
-{name:"폭스바겐 골프 R",grade:"epic",hype:"작은 차체에 괴물이 숨었다",p:3},
-{name:"토요타 GR 수프라",grade:"epic",hype:"JDM 전설의 후계자",p:3},
-{name:"BMW 530i",grade:"epic",hype:"강남 출퇴근의 정석이 온다",p:3},
-{name:"메르세데스-벤츠 E450",grade:"epic",hype:"삼각별이 선명해진다",p:3},
-{name:"아우디 S5 스포트백",grade:"epic",hype:"콰트로의 기운이 감돈다",p:3},
-{name:"테슬라 모델 3 퍼포먼스",grade:"epic",hype:"전기 모터가 조용히 분노한다",p:3},
-{name:"렉서스 ES300h",grade:"epic",hype:"정숙함 그 자체가 다가온다",p:3},
-{name:"포드 머스탱 GT",grade:"epic",hype:"V8 머슬카의 포효",p:3},
-{name:"현대 아이오닉 5 N",grade:"epic",hype:"전기차인데 변속음이 들린다",p:3},
-{name:"메르세데스-벤츠 S580",grade:"legend",hype:"황금빛 삼각별... 설마 S클래스?",p:4},
-{name:"BMW M3 G80",grade:"legend",hype:"세로형 키드니 그릴이 번쩍인다",p:4},
-{name:"포르쉐 911 카레라 S",grade:"legend",hype:"수평대향 엔진음이 들린다",p:4},
-{name:"닛산 GT-R R35",grade:"legend",hype:"고질라가 깨어난다",p:4},
-{name:"메르세데스-AMG GT",grade:"legend",hype:"AMG 배기음이 차고를 울린다",p:4},
-{name:"BMW M5 CS",grade:"legend",hype:"슈퍼세단의 왕이 모습을 드러낸다",p:4},
-{name:"아우디 RS6 아반트",grade:"legend",hype:"패밀리카처럼 생긴 괴물",p:4},
-{name:"포르쉐 타이칸 터보 S",grade:"legend",hype:"전기 포르쉐의 섬광",p:4},
-{name:"페라리 458 이탈리아",grade:"legend",hype:"자연흡기 V8의 비명",p:4},
-{name:"람보르기니 우라칸",grade:"legend",hype:"쐐기형 실루엣이 번쩍인다",p:4},
-{name:"렉서스 LFA",grade:"mythic",hype:"V10 천사의 합창이 시작된다",p:5},
-{name:"페라리 F40",grade:"mythic",hype:"붉은 전설이 모습을 드러낸다",p:5},
-{name:"맥라렌 F1",grade:"mythic",hype:"센터 시트의 전설...?",p:5},
-{name:"람보르기니 레벤톤",grade:"mythic",hype:"전투기 같은 실루엣",p:5},
-{name:"현대 포니 1세대",grade:"mythic",hype:"대한민국 자동차 역사가 열린다",p:5},
-{name:"포르쉐 카레라 GT",grade:"mythic",hype:"V10 수동의 전설이 온다",p:5},
-{name:"부가티 시론",grade:"mythic",hype:"16기통 괴물이 깨어난다",p:5},
-{name:"코닉세그 예스코",grade:"mythic",hype:"하이퍼카의 문이 열린다",p:5}
-];
-
-const reportPools = {
-owner:[
-["할아버지 1인 신조 · 지하주차장 보관","good"],["정비사 1인 신조 · 예방정비 완료","good"],
-["대표이사 의전차 · 기사 관리","good"],["출퇴근만 한 직장인 1인 신조","mid"],
-["차갤 고닉 소유 · 순정이라고 주장","mid"],["20대 카푸어 3대 차주","bad"],
-["렌터카 법인 다수 이용","bad"],["대리운전 기사 출신 매물","mid"],
-["주말 세컨카로만 운행","good"],["배달업 종사자 소유 이력","bad"]
-],
-accident:[
-["완전 무사고 · 단순교환 없음","good"],["범퍼 단순교환 1회","mid"],
-["보험처리 2회 · 경미한 접촉","mid"],["전손 처리 이력 1회","bad"],
-["사고 6회 · 교환 11판","bad"],["침수 전손 후 복원 의심","bad"],
-["골격 교환 없음 · 외판만 교체","good"],["차대번호 주변 용접 흔적","bad"],
-["주차장 문콕만 다수","mid"],["보험이력 0원 · 현금수리 의심","bad"]
-],
-maintenance:[
-["엔진오일 5천km마다 교체","good"],["소모품 전부 교체 완료","good"],
-["미션오일 교체 기록 없음","bad"],["엔진 보링 완료 · 경고등 상시","bad"],
-["최근 타이어 4짝 신품","good"],["브레이크 패드 한계치","bad"],
-["정비내역서 4cm 두께","good"],["센터 방문 이력은 많은데 이유 불명","mid"],
-["냉각수 누수 흔적 있음","bad"],["에어컨만큼은 북극급","good"]
-],
-tuning:[
-["완전 순정 상태","good"],["정품 풀옵션 · 순정 유지","good"],
-["팝콘맵 · 배기 구조변경 미완료","bad"],["맵핑 1단계 · 순정이라고 우김","mid"],
-["에어서스 · 차고 높이 랜덤","bad"],["휠 네 짝 모두 다른 브랜드","bad"],
-["희귀 순정 색상","good"],["랩핑 제거 전 원색 확인 불가","mid"],
-["N 퍼포먼스 파츠 풀장착","good"],["사제 앰비언트 무지개 모드","mid"]
-],
-usage:[
-["누적 주행거리 대비 상태 우수","good"],["고속도로 장거리 위주 운행","good"],
-["서킷은 딱 세 번만 감","mid"],["택시 부활 · 미터기 자국 선명","bad"],
-["침수 의심 · 방향제 9개","bad"],["세차장 사장님 관리차","good"],
-["겨울철 염화칼슘 방치","bad"],["차박 전용으로 사용","mid"],
-["출고 비닐 일부 남아 있음","good"],["드리프트 연습차 이력","bad"]
-],
-paper:[
-["성능기록부와 실차 상태 일치","good"],["성능기록부 일부 누락","bad"],
-["판매자 설명과 거의 일치","good"],["딜러가 설명할 때 눈을 피함","bad"],
-["계약서 특약이 유난히 많음","bad"],["자동차등록증 상태 깨끗","good"],
-["압류·저당 없음","good"],["압류 해제 당일 출고","mid"],
-["키 2개 모두 보유","good"],["키 1개 · 나머지는 전차주가 분실","mid"]
-]
-};
-
-const verdicts={
-good:[
-"이건 고민하면 다음 사람이 가져간다","오늘 안 사면 내일 후회한다","차갤 일동 기립박수",
-"딜러가 가격 잘못 올린 것 같다","실매물 맞는지부터 의심해야 한다","이 정도면 바로 명의이전 가능",
-"와이프 몰래 계약서부터 써라","이 매물은 댓글보다 계약이 먼저다","성능기록부가 이렇게 깨끗할 수가 있나",
-"차보다 전차주를 칭찬해야 한다"
-],
-mid:[
-"가격만 맞으면 한 번은 보러 간다","딜러 말 절반만 믿고 고민 가능","정비비 200만 원 빼주면 생각한다",
-"사는 순간 차갤에 인증글부터 써야 한다","좋은 건지 나쁜 건지 애매해서 더 무섭다",
-"한 번 타보고 경고등부터 확인하자","이성은 말리는데 감성은 계약 중이다",
-"매물은 괜찮은데 딜러가 수상하다","보험이력 한 번 더 조회하고 결정",
-"친구에게 추천은 못 하지만 나는 고민한다"
-],
-bad:[
-"딜러가 먼저 웃는 매물","빛 좋은 개살구 확정","차값보다 정비비가 더 무섭다",
-"이건 차가 아니라 프로젝트카다","가져오는 순간 정비소 VIP 확정","폐차장이 더 관심 가질 매물",
-"삼각별보다 전손 이력이 더 빛난다","시승보다 견인차 번호부터 저장하자",
-"싸다고 샀다가 집안 분위기까지 침수된다","차갤에 올리면 댓글 300개 보장",
-"72개월 할부보다 수리 기간이 길다","이 차의 진짜 옵션은 보험사 직원이다"
-]
-};
-
+const cars=[{"name": "현대 아반떼 기본형", "brand": "현대", "model": "아반떼", "body": "sedan", "grade": "common"}, {"name": "현대 아반떼 모던", "brand": "현대", "model": "아반떼", "body": "sedan", "grade": "common"}, {"name": "현대 쏘나타 기본형", "brand": "현대", "model": "쏘나타", "body": "sedan", "grade": "common"}, {"name": "현대 쏘나타 모던", "brand": "현대", "model": "쏘나타", "body": "sedan", "grade": "common"}, {"name": "현대 그랜저 기본형", "brand": "현대", "model": "그랜저", "body": "sedan", "grade": "common"}, {"name": "현대 그랜저 모던", "brand": "현대", "model": "그랜저", "body": "sedan", "grade": "common"}, {"name": "현대 아이오닉 5 기본형", "brand": "현대", "model": "아이오닉 5", "body": "suv", "grade": "common"}, {"name": "현대 아이오닉 5 모던", "brand": "현대", "model": "아이오닉 5", "body": "suv", "grade": "common"}, {"name": "현대 아이오닉 6 기본형", "brand": "현대", "model": "아이오닉 6", "body": "sedan", "grade": "common"}, {"name": "현대 아이오닉 6 모던", "brand": "현대", "model": "아이오닉 6", "body": "sedan", "grade": "common"}, {"name": "현대 코나 기본형", "brand": "현대", "model": "코나", "body": "suv", "grade": "common"}, {"name": "현대 코나 모던", "brand": "현대", "model": "코나", "body": "suv", "grade": "common"}, {"name": "현대 투싼 기본형", "brand": "현대", "model": "투싼", "body": "suv", "grade": "common"}, {"name": "현대 투싼 모던", "brand": "현대", "model": "투싼", "body": "suv", "grade": "common"}, {"name": "현대 싼타페 기본형", "brand": "현대", "model": "싼타페", "body": "suv", "grade": "common"}, {"name": "현대 싼타페 모던", "brand": "현대", "model": "싼타페", "body": "suv", "grade": "common"}, {"name": "현대 팰리세이드 기본형", "brand": "현대", "model": "팰리세이드", "body": "suv", "grade": "common"}, {"name": "현대 팰리세이드 모던", "brand": "현대", "model": "팰리세이드", "body": "suv", "grade": "common"}, {"name": "현대 캐스퍼 기본형", "brand": "현대", "model": "캐스퍼", "body": "hatch", "grade": "common"}, {"name": "현대 캐스퍼 모던", "brand": "현대", "model": "캐스퍼", "body": "hatch", "grade": "common"}, {"name": "현대 벨로스터 기본형", "brand": "현대", "model": "벨로스터", "body": "hatch", "grade": "common"}, {"name": "현대 벨로스터 모던", "brand": "현대", "model": "벨로스터", "body": "hatch", "grade": "common"}, {"name": "현대 포니 런치 에디션", "brand": "현대", "model": "포니", "body": "classic", "grade": "mythic"}, {"name": "현대 포니 헤리티지", "brand": "현대", "model": "포니", "body": "classic", "grade": "mythic"}, {"name": "현대 포니 파이널 에디션", "brand": "현대", "model": "포니", "body": "classic", "grade": "mythic"}, {"name": "현대 제네시스 쿠페 하이브리드", "brand": "현대", "model": "제네시스 쿠페", "body": "coupe", "grade": "rare"}, {"name": "현대 제네시스 쿠페 AWD", "brand": "현대", "model": "제네시스 쿠페", "body": "coupe", "grade": "rare"}, {"name": "현대 아반떼 N M 스포츠", "brand": "현대", "model": "아반떼 N", "body": "sedan", "grade": "epic"}, {"name": "현대 아반떼 N AMG Line", "brand": "현대", "model": "아반떼 N", "body": "sedan", "grade": "epic"}, {"name": "현대 아반떼 N S line", "brand": "현대", "model": "아반떼 N", "body": "sedan", "grade": "epic"}, {"name": "현대 아이오닉 5 N M 스포츠", "brand": "현대", "model": "아이오닉 5 N", "body": "suv", "grade": "epic"}, {"name": "현대 아이오닉 5 N AMG Line", "brand": "현대", "model": "아이오닉 5 N", "body": "suv", "grade": "epic"}, {"name": "현대 아이오닉 5 N S line", "brand": "현대", "model": "아이오닉 5 N", "body": "suv", "grade": "epic"}, {"name": "기아 모닝 기본형", "brand": "기아", "model": "모닝", "body": "hatch", "grade": "common"}, {"name": "기아 모닝 모던", "brand": "기아", "model": "모닝", "body": "hatch", "grade": "common"}, {"name": "기아 레이 기본형", "brand": "기아", "model": "레이", "body": "van", "grade": "common"}, {"name": "기아 레이 모던", "brand": "기아", "model": "레이", "body": "van", "grade": "common"}, {"name": "기아 K3 기본형", "brand": "기아", "model": "K3", "body": "sedan", "grade": "common"}, {"name": "기아 K3 모던", "brand": "기아", "model": "K3", "body": "sedan", "grade": "common"}, {"name": "기아 K5 기본형", "brand": "기아", "model": "K5", "body": "sedan", "grade": "common"}, {"name": "기아 K5 모던", "brand": "기아", "model": "K5", "body": "sedan", "grade": "common"}, {"name": "기아 K8 기본형", "brand": "기아", "model": "K8", "body": "sedan", "grade": "common"}, {"name": "기아 K8 모던", "brand": "기아", "model": "K8", "body": "sedan", "grade": "common"}, {"name": "기아 K9 기본형", "brand": "기아", "model": "K9", "body": "sedan", "grade": "common"}, {"name": "기아 K9 모던", "brand": "기아", "model": "K9", "body": "sedan", "grade": "common"}, {"name": "기아 셀토스 기본형", "brand": "기아", "model": "셀토스", "body": "suv", "grade": "common"}, {"name": "기아 셀토스 모던", "brand": "기아", "model": "셀토스", "body": "suv", "grade": "common"}, {"name": "기아 스포티지 기본형", "brand": "기아", "model": "스포티지", "body": "suv", "grade": "common"}, {"name": "기아 스포티지 모던", "brand": "기아", "model": "스포티지", "body": "suv", "grade": "common"}, {"name": "기아 쏘렌토 기본형", "brand": "기아", "model": "쏘렌토", "body": "suv", "grade": "common"}, {"name": "기아 쏘렌토 모던", "brand": "기아", "model": "쏘렌토", "body": "suv", "grade": "common"}, {"name": "기아 카니발 기본형", "brand": "기아", "model": "카니발", "body": "van", "grade": "common"}, {"name": "기아 카니발 모던", "brand": "기아", "model": "카니발", "body": "van", "grade": "common"}, {"name": "기아 스팅어 M 스포츠", "brand": "기아", "model": "스팅어", "body": "coupe", "grade": "epic"}, {"name": "기아 스팅어 AMG Line", "brand": "기아", "model": "스팅어", "body": "coupe", "grade": "epic"}, {"name": "기아 스팅어 S line", "brand": "기아", "model": "스팅어", "body": "coupe", "grade": "epic"}, {"name": "기아 EV3 기본형", "brand": "기아", "model": "EV3", "body": "suv", "grade": "common"}, {"name": "기아 EV3 모던", "brand": "기아", "model": "EV3", "body": "suv", "grade": "common"}, {"name": "기아 EV6 기본형", "brand": "기아", "model": "EV6", "body": "suv", "grade": "common"}, {"name": "기아 EV6 모던", "brand": "기아", "model": "EV6", "body": "suv", "grade": "common"}, {"name": "기아 EV9 기본형", "brand": "기아", "model": "EV9", "body": "suv", "grade": "common"}, {"name": "기아 EV9 모던", "brand": "기아", "model": "EV9", "body": "suv", "grade": "common"}, {"name": "제네시스 G70 M 스포츠", "brand": "제네시스", "model": "G70", "body": "sedan", "grade": "epic"}, {"name": "제네시스 G70 AMG Line", "brand": "제네시스", "model": "G70", "body": "sedan", "grade": "epic"}, {"name": "제네시스 G70 S line", "brand": "제네시스", "model": "G70", "body": "sedan", "grade": "epic"}, {"name": "제네시스 G80 하이브리드", "brand": "제네시스", "model": "G80", "body": "sedan", "grade": "rare"}, {"name": "제네시스 G80 AWD", "brand": "제네시스", "model": "G80", "body": "sedan", "grade": "rare"}, {"name": "제네시스 G90 하이브리드", "brand": "제네시스", "model": "G90", "body": "sedan", "grade": "rare"}, {"name": "제네시스 G90 AWD", "brand": "제네시스", "model": "G90", "body": "sedan", "grade": "rare"}, {"name": "제네시스 GV60 하이브리드", "brand": "제네시스", "model": "GV60", "body": "suv", "grade": "rare"}, {"name": "제네시스 GV60 AWD", "brand": "제네시스", "model": "GV60", "body": "suv", "grade": "rare"}, {"name": "제네시스 GV70 하이브리드", "brand": "제네시스", "model": "GV70", "body": "suv", "grade": "rare"}, {"name": "제네시스 GV70 AWD", "brand": "제네시스", "model": "GV70", "body": "suv", "grade": "rare"}, {"name": "제네시스 GV80 하이브리드", "brand": "제네시스", "model": "GV80", "body": "suv", "grade": "rare"}, {"name": "제네시스 GV80 AWD", "brand": "제네시스", "model": "GV80", "body": "suv", "grade": "rare"}, {"name": "제네시스 G80 전동화 하이브리드", "brand": "제네시스", "model": "G80 전동화", "body": "sedan", "grade": "rare"}, {"name": "제네시스 G80 전동화 AWD", "brand": "제네시스", "model": "G80 전동화", "body": "sedan", "grade": "rare"}, {"name": "쉐보레 스파크 기본형", "brand": "쉐보레", "model": "스파크", "body": "hatch", "grade": "common"}, {"name": "쉐보레 스파크 모던", "brand": "쉐보레", "model": "스파크", "body": "hatch", "grade": "common"}, {"name": "쉐보레 크루즈 기본형", "brand": "쉐보레", "model": "크루즈", "body": "sedan", "grade": "common"}, {"name": "쉐보레 크루즈 모던", "brand": "쉐보레", "model": "크루즈", "body": "sedan", "grade": "common"}, {"name": "쉐보레 말리부 기본형", "brand": "쉐보레", "model": "말리부", "body": "sedan", "grade": "common"}, {"name": "쉐보레 말리부 모던", "brand": "쉐보레", "model": "말리부", "body": "sedan", "grade": "common"}, {"name": "쉐보레 트랙스 기본형", "brand": "쉐보레", "model": "트랙스", "body": "suv", "grade": "common"}, {"name": "쉐보레 트랙스 모던", "brand": "쉐보레", "model": "트랙스", "body": "suv", "grade": "common"}, {"name": "쉐보레 트레일블레이저 기본형", "brand": "쉐보레", "model": "트레일블레이저", "body": "suv", "grade": "common"}, {"name": "쉐보레 트레일블레이저 모던", "brand": "쉐보레", "model": "트레일블레이저", "body": "suv", "grade": "common"}, {"name": "쉐보레 이쿼녹스 기본형", "brand": "쉐보레", "model": "이쿼녹스", "body": "suv", "grade": "common"}, {"name": "쉐보레 이쿼녹스 모던", "brand": "쉐보레", "model": "이쿼녹스", "body": "suv", "grade": "common"}, {"name": "쉐보레 타호 기본형", "brand": "쉐보레", "model": "타호", "body": "suv", "grade": "common"}, {"name": "쉐보레 타호 모던", "brand": "쉐보레", "model": "타호", "body": "suv", "grade": "common"}, {"name": "쉐보레 카마로 하이브리드", "brand": "쉐보레", "model": "카마로", "body": "coupe", "grade": "rare"}, {"name": "쉐보레 카마로 AWD", "brand": "쉐보레", "model": "카마로", "body": "coupe", "grade": "rare"}, {"name": "쉐보레 콜벳 컴페티션", "brand": "쉐보레", "model": "콜벳", "body": "supercar", "grade": "legend"}, {"name": "쉐보레 콜벳 터보 S", "brand": "쉐보레", "model": "콜벳", "body": "supercar", "grade": "legend"}, {"name": "쉐보레 콜벳 블랙윙", "brand": "쉐보레", "model": "콜벳", "body": "supercar", "grade": "legend"}, {"name": "르노 SM3 컴페티션", "brand": "르노", "model": "SM3", "body": "sedan", "grade": "legend"}, {"name": "르노 SM3 터보 S", "brand": "르노", "model": "SM3", "body": "sedan", "grade": "legend"}, {"name": "르노 SM3 블랙윙", "brand": "르노", "model": "SM3", "body": "sedan", "grade": "legend"}, {"name": "르노 SM5 컴페티션", "brand": "르노", "model": "SM5", "body": "sedan", "grade": "legend"}, {"name": "르노 SM5 터보 S", "brand": "르노", "model": "SM5", "body": "sedan", "grade": "legend"}, {"name": "르노 SM5 블랙윙", "brand": "르노", "model": "SM5", "body": "sedan", "grade": "legend"}, {"name": "르노 SM6 기본형", "brand": "르노", "model": "SM6", "body": "sedan", "grade": "common"}, {"name": "르노 SM6 모던", "brand": "르노", "model": "SM6", "body": "sedan", "grade": "common"}, {"name": "르노 QM3 컴페티션", "brand": "르노", "model": "QM3", "body": "suv", "grade": "legend"}, {"name": "르노 QM3 터보 S", "brand": "르노", "model": "QM3", "body": "suv", "grade": "legend"}, {"name": "르노 QM3 블랙윙", "brand": "르노", "model": "QM3", "body": "suv", "grade": "legend"}, {"name": "르노 QM6 기본형", "brand": "르노", "model": "QM6", "body": "suv", "grade": "common"}, {"name": "르노 QM6 모던", "brand": "르노", "model": "QM6", "body": "suv", "grade": "common"}, {"name": "르노 아르카나 기본형", "brand": "르노", "model": "아르카나", "body": "suv", "grade": "common"}, {"name": "르노 아르카나 모던", "brand": "르노", "model": "아르카나", "body": "suv", "grade": "common"}, {"name": "르노 그랑 콜레오스 기본형", "brand": "르노", "model": "그랑 콜레오스", "body": "suv", "grade": "common"}, {"name": "르노 그랑 콜레오스 모던", "brand": "르노", "model": "그랑 콜레오스", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 티볼리 기본형", "brand": "KG모빌리티", "model": "티볼리", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 티볼리 모던", "brand": "KG모빌리티", "model": "티볼리", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 코란도 기본형", "brand": "KG모빌리티", "model": "코란도", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 코란도 모던", "brand": "KG모빌리티", "model": "코란도", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 토레스 기본형", "brand": "KG모빌리티", "model": "토레스", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 토레스 모던", "brand": "KG모빌리티", "model": "토레스", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 렉스턴 기본형", "brand": "KG모빌리티", "model": "렉스턴", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 렉스턴 모던", "brand": "KG모빌리티", "model": "렉스턴", "body": "suv", "grade": "common"}, {"name": "KG모빌리티 렉스턴 스포츠 하이브리드", "brand": "KG모빌리티", "model": "렉스턴 스포츠", "body": "pickup", "grade": "rare"}, {"name": "KG모빌리티 렉스턴 스포츠 AWD", "brand": "KG모빌리티", "model": "렉스턴 스포츠", "body": "pickup", "grade": "rare"}, {"name": "KG모빌리티 무쏘 하이브리드", "brand": "KG모빌리티", "model": "무쏘", "body": "pickup", "grade": "rare"}, {"name": "KG모빌리티 무쏘 AWD", "brand": "KG모빌리티", "model": "무쏘", "body": "pickup", "grade": "rare"}, {"name": "BMW 118i 하이브리드", "brand": "BMW", "model": "118i", "body": "hatch", "grade": "rare"}, {"name": "BMW 118i AWD", "brand": "BMW", "model": "118i", "body": "hatch", "grade": "rare"}, {"name": "BMW 320i 하이브리드", "brand": "BMW", "model": "320i", "body": "sedan", "grade": "rare"}, {"name": "BMW 320i AWD", "brand": "BMW", "model": "320i", "body": "sedan", "grade": "rare"}, {"name": "BMW 330i 하이브리드", "brand": "BMW", "model": "330i", "body": "sedan", "grade": "rare"}, {"name": "BMW 330i AWD", "brand": "BMW", "model": "330i", "body": "sedan", "grade": "rare"}, {"name": "BMW M340i 컴페티션", "brand": "BMW", "model": "M340i", "body": "sedan", "grade": "legend"}, {"name": "BMW M340i 터보 S", "brand": "BMW", "model": "M340i", "body": "sedan", "grade": "legend"}, {"name": "BMW M340i 블랙윙", "brand": "BMW", "model": "M340i", "body": "sedan", "grade": "legend"}, {"name": "BMW 520i 하이브리드", "brand": "BMW", "model": "520i", "body": "sedan", "grade": "rare"}, {"name": "BMW 520i AWD", "brand": "BMW", "model": "520i", "body": "sedan", "grade": "rare"}, {"name": "BMW 530i 하이브리드", "brand": "BMW", "model": "530i", "body": "sedan", "grade": "rare"}, {"name": "BMW 530i AWD", "brand": "BMW", "model": "530i", "body": "sedan", "grade": "rare"}, {"name": "BMW M550i 컴페티션", "brand": "BMW", "model": "M550i", "body": "sedan", "grade": "legend"}, {"name": "BMW M550i 터보 S", "brand": "BMW", "model": "M550i", "body": "sedan", "grade": "legend"}, {"name": "BMW M550i 블랙윙", "brand": "BMW", "model": "M550i", "body": "sedan", "grade": "legend"}, {"name": "BMW 740i 하이브리드", "brand": "BMW", "model": "740i", "body": "sedan", "grade": "rare"}, {"name": "BMW 740i AWD", "brand": "BMW", "model": "740i", "body": "sedan", "grade": "rare"}, {"name": "BMW M2 하이브리드", "brand": "BMW", "model": "M2", "body": "coupe", "grade": "rare"}, {"name": "BMW M2 AWD", "brand": "BMW", "model": "M2", "body": "coupe", "grade": "rare"}, {"name": "BMW M3 컴페티션", "brand": "BMW", "model": "M3", "body": "sedan", "grade": "legend"}, {"name": "BMW M3 터보 S", "brand": "BMW", "model": "M3", "body": "sedan", "grade": "legend"}, {"name": "BMW M3 블랙윙", "brand": "BMW", "model": "M3", "body": "sedan", "grade": "legend"}, {"name": "BMW M4 컴페티션", "brand": "BMW", "model": "M4", "body": "coupe", "grade": "legend"}, {"name": "BMW M4 터보 S", "brand": "BMW", "model": "M4", "body": "coupe", "grade": "legend"}, {"name": "BMW M4 블랙윙", "brand": "BMW", "model": "M4", "body": "coupe", "grade": "legend"}, {"name": "BMW M5 컴페티션", "brand": "BMW", "model": "M5", "body": "sedan", "grade": "legend"}, {"name": "BMW M5 터보 S", "brand": "BMW", "model": "M5", "body": "sedan", "grade": "legend"}, {"name": "BMW M5 블랙윙", "brand": "BMW", "model": "M5", "body": "sedan", "grade": "legend"}, {"name": "BMW M8 컴페티션", "brand": "BMW", "model": "M8", "body": "coupe", "grade": "legend"}, {"name": "BMW M8 터보 S", "brand": "BMW", "model": "M8", "body": "coupe", "grade": "legend"}, {"name": "BMW M8 블랙윙", "brand": "BMW", "model": "M8", "body": "coupe", "grade": "legend"}, {"name": "BMW X1 하이브리드", "brand": "BMW", "model": "X1", "body": "suv", "grade": "rare"}, {"name": "BMW X1 AWD", "brand": "BMW", "model": "X1", "body": "suv", "grade": "rare"}, {"name": "BMW X3 하이브리드", "brand": "BMW", "model": "X3", "body": "suv", "grade": "rare"}, {"name": "BMW X3 AWD", "brand": "BMW", "model": "X3", "body": "suv", "grade": "rare"}, {"name": "BMW X5 하이브리드", "brand": "BMW", "model": "X5", "body": "suv", "grade": "rare"}, {"name": "BMW X5 AWD", "brand": "BMW", "model": "X5", "body": "suv", "grade": "rare"}, {"name": "BMW X6 하이브리드", "brand": "BMW", "model": "X6", "body": "suv", "grade": "rare"}, {"name": "BMW X6 AWD", "brand": "BMW", "model": "X6", "body": "suv", "grade": "rare"}, {"name": "BMW X7 하이브리드", "brand": "BMW", "model": "X7", "body": "suv", "grade": "rare"}, {"name": "BMW X7 AWD", "brand": "BMW", "model": "X7", "body": "suv", "grade": "rare"}, {"name": "BMW i4 하이브리드", "brand": "BMW", "model": "i4", "body": "sedan", "grade": "rare"}, {"name": "BMW i4 AWD", "brand": "BMW", "model": "i4", "body": "sedan", "grade": "rare"}, {"name": "BMW i5 하이브리드", "brand": "BMW", "model": "i5", "body": "sedan", "grade": "rare"}, {"name": "BMW i5 AWD", "brand": "BMW", "model": "i5", "body": "sedan", "grade": "rare"}, {"name": "BMW i7 하이브리드", "brand": "BMW", "model": "i7", "body": "sedan", "grade": "rare"}, {"name": "BMW i7 AWD", "brand": "BMW", "model": "i7", "body": "sedan", "grade": "rare"}, {"name": "BMW iX 하이브리드", "brand": "BMW", "model": "iX", "body": "suv", "grade": "rare"}, {"name": "BMW iX AWD", "brand": "BMW", "model": "iX", "body": "suv", "grade": "rare"}, {"name": "BMW Z4 하이브리드", "brand": "BMW", "model": "Z4", "body": "roadster", "grade": "rare"}, {"name": "BMW Z4 AWD", "brand": "BMW", "model": "Z4", "body": "roadster", "grade": "rare"}, {"name": "메르세데스-벤츠 A220 하이브리드", "brand": "메르세데스-벤츠", "model": "A220", "body": "hatch", "grade": "rare"}, {"name": "메르세데스-벤츠 A220 AWD", "brand": "메르세데스-벤츠", "model": "A220", "body": "hatch", "grade": "rare"}, {"name": "메르세데스-벤츠 C200 하이브리드", "brand": "메르세데스-벤츠", "model": "C200", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 C200 AWD", "brand": "메르세데스-벤츠", "model": "C200", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 C43 AMG M 스포츠", "brand": "메르세데스-벤츠", "model": "C43 AMG", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 C43 AMG AMG Line", "brand": "메르세데스-벤츠", "model": "C43 AMG", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 C43 AMG S line", "brand": "메르세데스-벤츠", "model": "C43 AMG", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 E300 하이브리드", "brand": "메르세데스-벤츠", "model": "E300", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 E300 AWD", "brand": "메르세데스-벤츠", "model": "E300", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 E450 M 스포츠", "brand": "메르세데스-벤츠", "model": "E450", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 E450 AMG Line", "brand": "메르세데스-벤츠", "model": "E450", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 E450 S line", "brand": "메르세데스-벤츠", "model": "E450", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 S450 하이브리드", "brand": "메르세데스-벤츠", "model": "S450", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 S450 AWD", "brand": "메르세데스-벤츠", "model": "S450", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 S580 M 스포츠", "brand": "메르세데스-벤츠", "model": "S580", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 S580 AMG Line", "brand": "메르세데스-벤츠", "model": "S580", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 S580 S line", "brand": "메르세데스-벤츠", "model": "S580", "body": "sedan", "grade": "epic"}, {"name": "메르세데스-벤츠 AMG GT 컴페티션", "brand": "메르세데스-벤츠", "model": "AMG GT", "body": "supercar", "grade": "legend"}, {"name": "메르세데스-벤츠 AMG GT 터보 S", "brand": "메르세데스-벤츠", "model": "AMG GT", "body": "supercar", "grade": "legend"}, {"name": "메르세데스-벤츠 AMG GT 블랙윙", "brand": "메르세데스-벤츠", "model": "AMG GT", "body": "supercar", "grade": "legend"}, {"name": "메르세데스-벤츠 CLA 하이브리드", "brand": "메르세데스-벤츠", "model": "CLA", "body": "coupe", "grade": "rare"}, {"name": "메르세데스-벤츠 CLA AWD", "brand": "메르세데스-벤츠", "model": "CLA", "body": "coupe", "grade": "rare"}, {"name": "메르세데스-벤츠 CLS 하이브리드", "brand": "메르세데스-벤츠", "model": "CLS", "body": "coupe", "grade": "rare"}, {"name": "메르세데스-벤츠 CLS AWD", "brand": "메르세데스-벤츠", "model": "CLS", "body": "coupe", "grade": "rare"}, {"name": "메르세데스-벤츠 GLA 하이브리드", "brand": "메르세데스-벤츠", "model": "GLA", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLA AWD", "brand": "메르세데스-벤츠", "model": "GLA", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLC 하이브리드", "brand": "메르세데스-벤츠", "model": "GLC", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLC AWD", "brand": "메르세데스-벤츠", "model": "GLC", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLE 하이브리드", "brand": "메르세데스-벤츠", "model": "GLE", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLE AWD", "brand": "메르세데스-벤츠", "model": "GLE", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLS 하이브리드", "brand": "메르세데스-벤츠", "model": "GLS", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 GLS AWD", "brand": "메르세데스-벤츠", "model": "GLS", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 G바겐 하이브리드", "brand": "메르세데스-벤츠", "model": "G바겐", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 G바겐 AWD", "brand": "메르세데스-벤츠", "model": "G바겐", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 EQA 하이브리드", "brand": "메르세데스-벤츠", "model": "EQA", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 EQA AWD", "brand": "메르세데스-벤츠", "model": "EQA", "body": "suv", "grade": "rare"}, {"name": "메르세데스-벤츠 EQE 하이브리드", "brand": "메르세데스-벤츠", "model": "EQE", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 EQE AWD", "brand": "메르세데스-벤츠", "model": "EQE", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 EQS 하이브리드", "brand": "메르세데스-벤츠", "model": "EQS", "body": "sedan", "grade": "rare"}, {"name": "메르세데스-벤츠 EQS AWD", "brand": "메르세데스-벤츠", "model": "EQS", "body": "sedan", "grade": "rare"}, {"name": "아우디 A3 하이브리드", "brand": "아우디", "model": "A3", "body": "sedan", "grade": "rare"}, {"name": "아우디 A3 AWD", "brand": "아우디", "model": "A3", "body": "sedan", "grade": "rare"}, {"name": "아우디 A4 하이브리드", "brand": "아우디", "model": "A4", "body": "sedan", "grade": "rare"}, {"name": "아우디 A4 AWD", "brand": "아우디", "model": "A4", "body": "sedan", "grade": "rare"}, {"name": "아우디 A5 스포트백 하이브리드", "brand": "아우디", "model": "A5 스포트백", "body": "coupe", "grade": "rare"}, {"name": "아우디 A5 스포트백 AWD", "brand": "아우디", "model": "A5 스포트백", "body": "coupe", "grade": "rare"}, {"name": "아우디 A6 하이브리드", "brand": "아우디", "model": "A6", "body": "sedan", "grade": "rare"}, {"name": "아우디 A6 AWD", "brand": "아우디", "model": "A6", "body": "sedan", "grade": "rare"}, {"name": "아우디 A7 하이브리드", "brand": "아우디", "model": "A7", "body": "coupe", "grade": "rare"}, {"name": "아우디 A7 AWD", "brand": "아우디", "model": "A7", "body": "coupe", "grade": "rare"}, {"name": "아우디 A8 하이브리드", "brand": "아우디", "model": "A8", "body": "sedan", "grade": "rare"}, {"name": "아우디 A8 AWD", "brand": "아우디", "model": "A8", "body": "sedan", "grade": "rare"}, {"name": "아우디 S4 하이브리드", "brand": "아우디", "model": "S4", "body": "sedan", "grade": "rare"}, {"name": "아우디 S4 AWD", "brand": "아우디", "model": "S4", "body": "sedan", "grade": "rare"}, {"name": "아우디 S5 M 스포츠", "brand": "아우디", "model": "S5", "body": "coupe", "grade": "epic"}, {"name": "아우디 S5 AMG Line", "brand": "아우디", "model": "S5", "body": "coupe", "grade": "epic"}, {"name": "아우디 S5 S line", "brand": "아우디", "model": "S5", "body": "coupe", "grade": "epic"}, {"name": "아우디 RS3 M 스포츠", "brand": "아우디", "model": "RS3", "body": "sedan", "grade": "epic"}, {"name": "아우디 RS3 AMG Line", "brand": "아우디", "model": "RS3", "body": "sedan", "grade": "epic"}, {"name": "아우디 RS3 S line", "brand": "아우디", "model": "RS3", "body": "sedan", "grade": "epic"}, {"name": "아우디 RS5 M 스포츠", "brand": "아우디", "model": "RS5", "body": "coupe", "grade": "epic"}, {"name": "아우디 RS5 AMG Line", "brand": "아우디", "model": "RS5", "body": "coupe", "grade": "epic"}, {"name": "아우디 RS5 S line", "brand": "아우디", "model": "RS5", "body": "coupe", "grade": "epic"}, {"name": "아우디 RS6 아반트 컴페티션", "brand": "아우디", "model": "RS6 아반트", "body": "wagon", "grade": "legend"}, {"name": "아우디 RS6 아반트 터보 S", "brand": "아우디", "model": "RS6 아반트", "body": "wagon", "grade": "legend"}, {"name": "아우디 RS6 아반트 블랙윙", "brand": "아우디", "model": "RS6 아반트", "body": "wagon", "grade": "legend"}, {"name": "아우디 RS7 컴페티션", "brand": "아우디", "model": "RS7", "body": "coupe", "grade": "legend"}, {"name": "아우디 RS7 터보 S", "brand": "아우디", "model": "RS7", "body": "coupe", "grade": "legend"}, {"name": "아우디 RS7 블랙윙", "brand": "아우디", "model": "RS7", "body": "coupe", "grade": "legend"}, {"name": "아우디 Q3 하이브리드", "brand": "아우디", "model": "Q3", "body": "suv", "grade": "rare"}, {"name": "아우디 Q3 AWD", "brand": "아우디", "model": "Q3", "body": "suv", "grade": "rare"}, {"name": "아우디 Q5 하이브리드", "brand": "아우디", "model": "Q5", "body": "suv", "grade": "rare"}, {"name": "아우디 Q5 AWD", "brand": "아우디", "model": "Q5", "body": "suv", "grade": "rare"}, {"name": "아우디 Q7 하이브리드", "brand": "아우디", "model": "Q7", "body": "suv", "grade": "rare"}, {"name": "아우디 Q7 AWD", "brand": "아우디", "model": "Q7", "body": "suv", "grade": "rare"}, {"name": "아우디 Q8 하이브리드", "brand": "아우디", "model": "Q8", "body": "suv", "grade": "rare"}, {"name": "아우디 Q8 AWD", "brand": "아우디", "model": "Q8", "body": "suv", "grade": "rare"}, {"name": "아우디 e-tron GT 하이브리드", "brand": "아우디", "model": "e-tron GT", "body": "sedan", "grade": "rare"}, {"name": "아우디 e-tron GT AWD", "brand": "아우디", "model": "e-tron GT", "body": "sedan", "grade": "rare"}, {"name": "아우디 R8 컴페티션", "brand": "아우디", "model": "R8", "body": "supercar", "grade": "legend"}, {"name": "아우디 R8 터보 S", "brand": "아우디", "model": "R8", "body": "supercar", "grade": "legend"}, {"name": "아우디 R8 블랙윙", "brand": "아우디", "model": "R8", "body": "supercar", "grade": "legend"}, {"name": "폭스바겐 폴로 기본형", "brand": "폭스바겐", "model": "폴로", "body": "hatch", "grade": "common"}, {"name": "폭스바겐 폴로 모던", "brand": "폭스바겐", "model": "폴로", "body": "hatch", "grade": "common"}, {"name": "폭스바겐 골프 기본형", "brand": "폭스바겐", "model": "골프", "body": "hatch", "grade": "common"}, {"name": "폭스바겐 골프 모던", "brand": "폭스바겐", "model": "골프", "body": "hatch", "grade": "common"}, {"name": "폭스바겐 골프 GTI 기본형", "brand": "폭스바겐", "model": "골프 GTI", "body": "hatch", "grade": "common"}, {"name": "폭스바겐 골프 GTI 모던", "brand": "폭스바겐", "model": "골프 GTI", "body": "hatch", "grade": "common"}, {"name": "폭스바겐 골프 R M 스포츠", "brand": "폭스바겐", "model": "골프 R", "body": "hatch", "grade": "epic"}, {"name": "폭스바겐 골프 R AMG Line", "brand": "폭스바겐", "model": "골프 R", "body": "hatch", "grade": "epic"}, {"name": "폭스바겐 골프 R S line", "brand": "폭스바겐", "model": "골프 R", "body": "hatch", "grade": "epic"}, {"name": "폭스바겐 제타 기본형", "brand": "폭스바겐", "model": "제타", "body": "sedan", "grade": "common"}, {"name": "폭스바겐 제타 모던", "brand": "폭스바겐", "model": "제타", "body": "sedan", "grade": "common"}, {"name": "폭스바겐 파사트 기본형", "brand": "폭스바겐", "model": "파사트", "body": "sedan", "grade": "common"}, {"name": "폭스바겐 파사트 모던", "brand": "폭스바겐", "model": "파사트", "body": "sedan", "grade": "common"}, {"name": "폭스바겐 아테온 하이브리드", "brand": "폭스바겐", "model": "아테온", "body": "coupe", "grade": "rare"}, {"name": "폭스바겐 아테온 AWD", "brand": "폭스바겐", "model": "아테온", "body": "coupe", "grade": "rare"}, {"name": "폭스바겐 티구안 기본형", "brand": "폭스바겐", "model": "티구안", "body": "suv", "grade": "common"}, {"name": "폭스바겐 티구안 모던", "brand": "폭스바겐", "model": "티구안", "body": "suv", "grade": "common"}, {"name": "폭스바겐 투아렉 기본형", "brand": "폭스바겐", "model": "투아렉", "body": "suv", "grade": "common"}, {"name": "폭스바겐 투아렉 모던", "brand": "폭스바겐", "model": "투아렉", "body": "suv", "grade": "common"}, {"name": "폭스바겐 ID.4 기본형", "brand": "폭스바겐", "model": "ID.4", "body": "suv", "grade": "common"}, {"name": "폭스바겐 ID.4 모던", "brand": "폭스바겐", "model": "ID.4", "body": "suv", "grade": "common"}, {"name": "폭스바겐 비틀 기본형", "brand": "폭스바겐", "model": "비틀", "body": "classic", "grade": "common"}, {"name": "폭스바겐 비틀 모던", "brand": "폭스바겐", "model": "비틀", "body": "classic", "grade": "common"}, {"name": "포르쉐 718 박스터 하이브리드", "brand": "포르쉐", "model": "718 박스터", "body": "roadster", "grade": "rare"}, {"name": "포르쉐 718 박스터 AWD", "brand": "포르쉐", "model": "718 박스터", "body": "roadster", "grade": "rare"}, {"name": "포르쉐 718 카이맨 하이브리드", "brand": "포르쉐", "model": "718 카이맨", "body": "coupe", "grade": "rare"}, {"name": "포르쉐 718 카이맨 AWD", "brand": "포르쉐", "model": "718 카이맨", "body": "coupe", "grade": "rare"}, {"name": "포르쉐 911 카레라 컴페티션", "brand": "포르쉐", "model": "911 카레라", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 카레라 터보 S", "brand": "포르쉐", "model": "911 카레라", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 카레라 블랙윙", "brand": "포르쉐", "model": "911 카레라", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 터보 S 컴페티션", "brand": "포르쉐", "model": "911 터보 S", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 터보 S 터보 S", "brand": "포르쉐", "model": "911 터보 S", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 터보 S 블랙윙", "brand": "포르쉐", "model": "911 터보 S", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 GT3 컴페티션", "brand": "포르쉐", "model": "911 GT3", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 GT3 터보 S", "brand": "포르쉐", "model": "911 GT3", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 911 GT3 블랙윙", "brand": "포르쉐", "model": "911 GT3", "body": "supercar", "grade": "legend"}, {"name": "포르쉐 파나메라 기본형", "brand": "포르쉐", "model": "파나메라", "body": "sedan", "grade": "common"}, {"name": "포르쉐 파나메라 모던", "brand": "포르쉐", "model": "파나메라", "body": "sedan", "grade": "common"}, {"name": "포르쉐 마칸 기본형", "brand": "포르쉐", "model": "마칸", "body": "suv", "grade": "common"}, {"name": "포르쉐 마칸 모던", "brand": "포르쉐", "model": "마칸", "body": "suv", "grade": "common"}, {"name": "포르쉐 카이엔 기본형", "brand": "포르쉐", "model": "카이엔", "body": "suv", "grade": "common"}, {"name": "포르쉐 카이엔 모던", "brand": "포르쉐", "model": "카이엔", "body": "suv", "grade": "common"}, {"name": "포르쉐 타이칸 기본형", "brand": "포르쉐", "model": "타이칸", "body": "sedan", "grade": "common"}, {"name": "포르쉐 타이칸 모던", "brand": "포르쉐", "model": "타이칸", "body": "sedan", "grade": "common"}, {"name": "포르쉐 카레라 GT 런치 에디션", "brand": "포르쉐", "model": "카레라 GT", "body": "hypercar", "grade": "mythic"}, {"name": "포르쉐 카레라 GT 헤리티지", "brand": "포르쉐", "model": "카레라 GT", "body": "hypercar", "grade": "mythic"}, {"name": "포르쉐 카레라 GT 파이널 에디션", "brand": "포르쉐", "model": "카레라 GT", "body": "hypercar", "grade": "mythic"}, {"name": "포르쉐 918 스파이더 런치 에디션", "brand": "포르쉐", "model": "918 스파이더", "body": "hypercar", "grade": "mythic"}, {"name": "포르쉐 918 스파이더 헤리티지", "brand": "포르쉐", "model": "918 스파이더", "body": "hypercar", "grade": "mythic"}, {"name": "포르쉐 918 스파이더 파이널 에디션", "brand": "포르쉐", "model": "918 스파이더", "body": "hypercar", "grade": "mythic"}, {"name": "토요타 야리스 기본형", "brand": "토요타", "model": "야리스", "body": "hatch", "grade": "common"}, {"name": "토요타 야리스 모던", "brand": "토요타", "model": "야리스", "body": "hatch", "grade": "common"}, {"name": "토요타 프리우스 기본형", "brand": "토요타", "model": "프리우스", "body": "hatch", "grade": "common"}, {"name": "토요타 프리우스 모던", "brand": "토요타", "model": "프리우스", "body": "hatch", "grade": "common"}, {"name": "토요타 캠리 기본형", "brand": "토요타", "model": "캠리", "body": "sedan", "grade": "common"}, {"name": "토요타 캠리 모던", "brand": "토요타", "model": "캠리", "body": "sedan", "grade": "common"}, {"name": "토요타 크라운 기본형", "brand": "토요타", "model": "크라운", "body": "sedan", "grade": "common"}, {"name": "토요타 크라운 모던", "brand": "토요타", "model": "크라운", "body": "sedan", "grade": "common"}, {"name": "토요타 코롤라 기본형", "brand": "토요타", "model": "코롤라", "body": "sedan", "grade": "common"}, {"name": "토요타 코롤라 모던", "brand": "토요타", "model": "코롤라", "body": "sedan", "grade": "common"}, {"name": "토요타 RAV4 기본형", "brand": "토요타", "model": "RAV4", "body": "suv", "grade": "common"}, {"name": "토요타 RAV4 모던", "brand": "토요타", "model": "RAV4", "body": "suv", "grade": "common"}, {"name": "토요타 하이랜더 기본형", "brand": "토요타", "model": "하이랜더", "body": "suv", "grade": "common"}, {"name": "토요타 하이랜더 모던", "brand": "토요타", "model": "하이랜더", "body": "suv", "grade": "common"}, {"name": "토요타 랜드크루저 기본형", "brand": "토요타", "model": "랜드크루저", "body": "suv", "grade": "common"}, {"name": "토요타 랜드크루저 모던", "brand": "토요타", "model": "랜드크루저", "body": "suv", "grade": "common"}, {"name": "토요타 GR86 컴페티션", "brand": "토요타", "model": "GR86", "body": "coupe", "grade": "legend"}, {"name": "토요타 GR86 터보 S", "brand": "토요타", "model": "GR86", "body": "coupe", "grade": "legend"}, {"name": "토요타 GR86 블랙윙", "brand": "토요타", "model": "GR86", "body": "coupe", "grade": "legend"}, {"name": "토요타 GR 수프라 M 스포츠", "brand": "토요타", "model": "GR 수프라", "body": "coupe", "grade": "epic"}, {"name": "토요타 GR 수프라 AMG Line", "brand": "토요타", "model": "GR 수프라", "body": "coupe", "grade": "epic"}, {"name": "토요타 GR 수프라 S line", "brand": "토요타", "model": "GR 수프라", "body": "coupe", "grade": "epic"}, {"name": "토요타 GR 야리스 기본형", "brand": "토요타", "model": "GR 야리스", "body": "hatch", "grade": "common"}, {"name": "토요타 GR 야리스 모던", "brand": "토요타", "model": "GR 야리스", "body": "hatch", "grade": "common"}, {"name": "토요타 센추리 기본형", "brand": "토요타", "model": "센추리", "body": "sedan", "grade": "common"}, {"name": "토요타 센추리 모던", "brand": "토요타", "model": "센추리", "body": "sedan", "grade": "common"}, {"name": "토요타 AE86 기본형", "brand": "토요타", "model": "AE86", "body": "classic", "grade": "common"}, {"name": "토요타 AE86 모던", "brand": "토요타", "model": "AE86", "body": "classic", "grade": "common"}, {"name": "렉서스 IS300 하이브리드", "brand": "렉서스", "model": "IS300", "body": "sedan", "grade": "rare"}, {"name": "렉서스 IS300 AWD", "brand": "렉서스", "model": "IS300", "body": "sedan", "grade": "rare"}, {"name": "렉서스 ES300h 하이브리드", "brand": "렉서스", "model": "ES300h", "body": "sedan", "grade": "rare"}, {"name": "렉서스 ES300h AWD", "brand": "렉서스", "model": "ES300h", "body": "sedan", "grade": "rare"}, {"name": "렉서스 LS500 M 스포츠", "brand": "렉서스", "model": "LS500", "body": "sedan", "grade": "epic"}, {"name": "렉서스 LS500 AMG Line", "brand": "렉서스", "model": "LS500", "body": "sedan", "grade": "epic"}, {"name": "렉서스 LS500 S line", "brand": "렉서스", "model": "LS500", "body": "sedan", "grade": "epic"}, {"name": "렉서스 UX 하이브리드", "brand": "렉서스", "model": "UX", "body": "suv", "grade": "rare"}, {"name": "렉서스 UX AWD", "brand": "렉서스", "model": "UX", "body": "suv", "grade": "rare"}, {"name": "렉서스 NX 하이브리드", "brand": "렉서스", "model": "NX", "body": "suv", "grade": "rare"}, {"name": "렉서스 NX AWD", "brand": "렉서스", "model": "NX", "body": "suv", "grade": "rare"}, {"name": "렉서스 RX 하이브리드", "brand": "렉서스", "model": "RX", "body": "suv", "grade": "rare"}, {"name": "렉서스 RX AWD", "brand": "렉서스", "model": "RX", "body": "suv", "grade": "rare"}, {"name": "렉서스 GX 하이브리드", "brand": "렉서스", "model": "GX", "body": "suv", "grade": "rare"}, {"name": "렉서스 GX AWD", "brand": "렉서스", "model": "GX", "body": "suv", "grade": "rare"}, {"name": "렉서스 LX 하이브리드", "brand": "렉서스", "model": "LX", "body": "suv", "grade": "rare"}, {"name": "렉서스 LX AWD", "brand": "렉서스", "model": "LX", "body": "suv", "grade": "rare"}, {"name": "렉서스 RC F M 스포츠", "brand": "렉서스", "model": "RC F", "body": "coupe", "grade": "epic"}, {"name": "렉서스 RC F AMG Line", "brand": "렉서스", "model": "RC F", "body": "coupe", "grade": "epic"}, {"name": "렉서스 RC F S line", "brand": "렉서스", "model": "RC F", "body": "coupe", "grade": "epic"}, {"name": "렉서스 LC500 M 스포츠", "brand": "렉서스", "model": "LC500", "body": "coupe", "grade": "epic"}, {"name": "렉서스 LC500 AMG Line", "brand": "렉서스", "model": "LC500", "body": "coupe", "grade": "epic"}, {"name": "렉서스 LC500 S line", "brand": "렉서스", "model": "LC500", "body": "coupe", "grade": "epic"}, {"name": "렉서스 LFA 런치 에디션", "brand": "렉서스", "model": "LFA", "body": "hypercar", "grade": "mythic"}, {"name": "렉서스 LFA 헤리티지", "brand": "렉서스", "model": "LFA", "body": "hypercar", "grade": "mythic"}, {"name": "렉서스 LFA 파이널 에디션", "brand": "렉서스", "model": "LFA", "body": "hypercar", "grade": "mythic"}, {"name": "혼다 시빅 기본형", "brand": "혼다", "model": "시빅", "body": "sedan", "grade": "common"}, {"name": "혼다 시빅 모던", "brand": "혼다", "model": "시빅", "body": "sedan", "grade": "common"}, {"name": "혼다 시빅 타입 R M 스포츠", "brand": "혼다", "model": "시빅 타입 R", "body": "hatch", "grade": "epic"}, {"name": "혼다 시빅 타입 R AMG Line", "brand": "혼다", "model": "시빅 타입 R", "body": "hatch", "grade": "epic"}, {"name": "혼다 시빅 타입 R S line", "brand": "혼다", "model": "시빅 타입 R", "body": "hatch", "grade": "epic"}, {"name": "혼다 어코드 기본형", "brand": "혼다", "model": "어코드", "body": "sedan", "grade": "common"}, {"name": "혼다 어코드 모던", "brand": "혼다", "model": "어코드", "body": "sedan", "grade": "common"}, {"name": "혼다 CR-V 기본형", "brand": "혼다", "model": "CR-V", "body": "suv", "grade": "common"}, {"name": "혼다 CR-V 모던", "brand": "혼다", "model": "CR-V", "body": "suv", "grade": "common"}, {"name": "혼다 파일럿 기본형", "brand": "혼다", "model": "파일럿", "body": "suv", "grade": "common"}, {"name": "혼다 파일럿 모던", "brand": "혼다", "model": "파일럿", "body": "suv", "grade": "common"}, {"name": "혼다 오딧세이 기본형", "brand": "혼다", "model": "오딧세이", "body": "van", "grade": "common"}, {"name": "혼다 오딧세이 모던", "brand": "혼다", "model": "오딧세이", "body": "van", "grade": "common"}, {"name": "혼다 S2000 하이브리드", "brand": "혼다", "model": "S2000", "body": "roadster", "grade": "rare"}, {"name": "혼다 S2000 AWD", "brand": "혼다", "model": "S2000", "body": "roadster", "grade": "rare"}, {"name": "혼다 NSX 컴페티션", "brand": "혼다", "model": "NSX", "body": "supercar", "grade": "legend"}, {"name": "혼다 NSX 터보 S", "brand": "혼다", "model": "NSX", "body": "supercar", "grade": "legend"}, {"name": "혼다 NSX 블랙윙", "brand": "혼다", "model": "NSX", "body": "supercar", "grade": "legend"}, {"name": "닛산 마치 기본형", "brand": "닛산", "model": "마치", "body": "hatch", "grade": "common"}, {"name": "닛산 마치 모던", "brand": "닛산", "model": "마치", "body": "hatch", "grade": "common"}, {"name": "닛산 알티마 기본형", "brand": "닛산", "model": "알티마", "body": "sedan", "grade": "common"}, {"name": "닛산 알티마 모던", "brand": "닛산", "model": "알티마", "body": "sedan", "grade": "common"}, {"name": "닛산 맥시마 기본형", "brand": "닛산", "model": "맥시마", "body": "sedan", "grade": "common"}, {"name": "닛산 맥시마 모던", "brand": "닛산", "model": "맥시마", "body": "sedan", "grade": "common"}, {"name": "닛산 캐시카이 기본형", "brand": "닛산", "model": "캐시카이", "body": "suv", "grade": "common"}, {"name": "닛산 캐시카이 모던", "brand": "닛산", "model": "캐시카이", "body": "suv", "grade": "common"}, {"name": "닛산 엑스트레일 기본형", "brand": "닛산", "model": "엑스트레일", "body": "suv", "grade": "common"}, {"name": "닛산 엑스트레일 모던", "brand": "닛산", "model": "엑스트레일", "body": "suv", "grade": "common"}, {"name": "닛산 370Z 하이브리드", "brand": "닛산", "model": "370Z", "body": "coupe", "grade": "rare"}, {"name": "닛산 370Z AWD", "brand": "닛산", "model": "370Z", "body": "coupe", "grade": "rare"}, {"name": "닛산 페어레이디 Z 하이브리드", "brand": "닛산", "model": "페어레이디 Z", "body": "coupe", "grade": "rare"}, {"name": "닛산 페어레이디 Z AWD", "brand": "닛산", "model": "페어레이디 Z", "body": "coupe", "grade": "rare"}, {"name": "닛산 실비아 S15 기본형", "brand": "닛산", "model": "실비아 S15", "body": "classic", "grade": "common"}, {"name": "닛산 실비아 S15 모던", "brand": "닛산", "model": "실비아 S15", "body": "classic", "grade": "common"}, {"name": "닛산 스카이라인 GT-R R34 컴페티션", "brand": "닛산", "model": "스카이라인 GT-R R34", "body": "classic", "grade": "legend"}, {"name": "닛산 스카이라인 GT-R R34 터보 S", "brand": "닛산", "model": "스카이라인 GT-R R34", "body": "classic", "grade": "legend"}, {"name": "닛산 스카이라인 GT-R R34 블랙윙", "brand": "닛산", "model": "스카이라인 GT-R R34", "body": "classic", "grade": "legend"}, {"name": "닛산 GT-R R35 컴페티션", "brand": "닛산", "model": "GT-R R35", "body": "supercar", "grade": "legend"}, {"name": "닛산 GT-R R35 터보 S", "brand": "닛산", "model": "GT-R R35", "body": "supercar", "grade": "legend"}, {"name": "닛산 GT-R R35 블랙윙", "brand": "닛산", "model": "GT-R R35", "body": "supercar", "grade": "legend"}, {"name": "마쓰다 마쓰다2 기본형", "brand": "마쓰다", "model": "마쓰다2", "body": "hatch", "grade": "common"}, {"name": "마쓰다 마쓰다2 모던", "brand": "마쓰다", "model": "마쓰다2", "body": "hatch", "grade": "common"}, {"name": "마쓰다 마쓰다3 기본형", "brand": "마쓰다", "model": "마쓰다3", "body": "sedan", "grade": "common"}, {"name": "마쓰다 마쓰다3 모던", "brand": "마쓰다", "model": "마쓰다3", "body": "sedan", "grade": "common"}, {"name": "마쓰다 마쓰다6 기본형", "brand": "마쓰다", "model": "마쓰다6", "body": "sedan", "grade": "common"}, {"name": "마쓰다 마쓰다6 모던", "brand": "마쓰다", "model": "마쓰다6", "body": "sedan", "grade": "common"}, {"name": "마쓰다 CX-5 기본형", "brand": "마쓰다", "model": "CX-5", "body": "suv", "grade": "common"}, {"name": "마쓰다 CX-5 모던", "brand": "마쓰다", "model": "CX-5", "body": "suv", "grade": "common"}, {"name": "마쓰다 CX-90 기본형", "brand": "마쓰다", "model": "CX-90", "body": "suv", "grade": "common"}, {"name": "마쓰다 CX-90 모던", "brand": "마쓰다", "model": "CX-90", "body": "suv", "grade": "common"}, {"name": "마쓰다 MX-5 미아타 하이브리드", "brand": "마쓰다", "model": "MX-5 미아타", "body": "roadster", "grade": "rare"}, {"name": "마쓰다 MX-5 미아타 AWD", "brand": "마쓰다", "model": "MX-5 미아타", "body": "roadster", "grade": "rare"}, {"name": "마쓰다 RX-7 기본형", "brand": "마쓰다", "model": "RX-7", "body": "classic", "grade": "common"}, {"name": "마쓰다 RX-7 모던", "brand": "마쓰다", "model": "RX-7", "body": "classic", "grade": "common"}, {"name": "스바루 임프레자 기본형", "brand": "스바루", "model": "임프레자", "body": "sedan", "grade": "common"}, {"name": "스바루 임프레자 모던", "brand": "스바루", "model": "임프레자", "body": "sedan", "grade": "common"}, {"name": "스바루 WRX STI M 스포츠", "brand": "스바루", "model": "WRX STI", "body": "sedan", "grade": "epic"}, {"name": "스바루 WRX STI AMG Line", "brand": "스바루", "model": "WRX STI", "body": "sedan", "grade": "epic"}, {"name": "스바루 WRX STI S line", "brand": "스바루", "model": "WRX STI", "body": "sedan", "grade": "epic"}, {"name": "스바루 레거시 기본형", "brand": "스바루", "model": "레거시", "body": "sedan", "grade": "common"}, {"name": "스바루 레거시 모던", "brand": "스바루", "model": "레거시", "body": "sedan", "grade": "common"}, {"name": "스바루 포레스터 기본형", "brand": "스바루", "model": "포레스터", "body": "suv", "grade": "common"}, {"name": "스바루 포레스터 모던", "brand": "스바루", "model": "포레스터", "body": "suv", "grade": "common"}, {"name": "스바루 아웃백 하이브리드", "brand": "스바루", "model": "아웃백", "body": "wagon", "grade": "rare"}, {"name": "스바루 아웃백 AWD", "brand": "스바루", "model": "아웃백", "body": "wagon", "grade": "rare"}, {"name": "스바루 BRZ 하이브리드", "brand": "스바루", "model": "BRZ", "body": "coupe", "grade": "rare"}, {"name": "스바루 BRZ AWD", "brand": "스바루", "model": "BRZ", "body": "coupe", "grade": "rare"}, {"name": "미쓰비시 랜서 기본형", "brand": "미쓰비시", "model": "랜서", "body": "sedan", "grade": "common"}, {"name": "미쓰비시 랜서 모던", "brand": "미쓰비시", "model": "랜서", "body": "sedan", "grade": "common"}, {"name": "미쓰비시 랜서 에볼루션 기본형", "brand": "미쓰비시", "model": "랜서 에볼루션", "body": "sedan", "grade": "common"}, {"name": "미쓰비시 랜서 에볼루션 모던", "brand": "미쓰비시", "model": "랜서 에볼루션", "body": "sedan", "grade": "common"}, {"name": "미쓰비시 아웃랜더 기본형", "brand": "미쓰비시", "model": "아웃랜더", "body": "suv", "grade": "common"}, {"name": "미쓰비시 아웃랜더 모던", "brand": "미쓰비시", "model": "아웃랜더", "body": "suv", "grade": "common"}, {"name": "미쓰비시 파제로 기본형", "brand": "미쓰비시", "model": "파제로", "body": "suv", "grade": "common"}, {"name": "미쓰비시 파제로 모던", "brand": "미쓰비시", "model": "파제로", "body": "suv", "grade": "common"}, {"name": "미쓰비시 GTO 기본형", "brand": "미쓰비시", "model": "GTO", "body": "classic", "grade": "common"}, {"name": "미쓰비시 GTO 모던", "brand": "미쓰비시", "model": "GTO", "body": "classic", "grade": "common"}, {"name": "테슬라 모델 3 기본형", "brand": "테슬라", "model": "모델 3", "body": "sedan", "grade": "common"}, {"name": "테슬라 모델 3 모던", "brand": "테슬라", "model": "모델 3", "body": "sedan", "grade": "common"}, {"name": "테슬라 모델 3 퍼포먼스 M 스포츠", "brand": "테슬라", "model": "모델 3 퍼포먼스", "body": "sedan", "grade": "epic"}, {"name": "테슬라 모델 3 퍼포먼스 AMG Line", "brand": "테슬라", "model": "모델 3 퍼포먼스", "body": "sedan", "grade": "epic"}, {"name": "테슬라 모델 3 퍼포먼스 S line", "brand": "테슬라", "model": "모델 3 퍼포먼스", "body": "sedan", "grade": "epic"}, {"name": "테슬라 모델 S 기본형", "brand": "테슬라", "model": "모델 S", "body": "sedan", "grade": "common"}, {"name": "테슬라 모델 S 모던", "brand": "테슬라", "model": "모델 S", "body": "sedan", "grade": "common"}, {"name": "테슬라 모델 S 플래드 기본형", "brand": "테슬라", "model": "모델 S 플래드", "body": "sedan", "grade": "common"}, {"name": "테슬라 모델 S 플래드 모던", "brand": "테슬라", "model": "모델 S 플래드", "body": "sedan", "grade": "common"}, {"name": "테슬라 모델 X 기본형", "brand": "테슬라", "model": "모델 X", "body": "suv", "grade": "common"}, {"name": "테슬라 모델 X 모던", "brand": "테슬라", "model": "모델 X", "body": "suv", "grade": "common"}, {"name": "테슬라 모델 Y 기본형", "brand": "테슬라", "model": "모델 Y", "body": "suv", "grade": "common"}, {"name": "테슬라 모델 Y 모던", "brand": "테슬라", "model": "모델 Y", "body": "suv", "grade": "common"}, {"name": "테슬라 사이버트럭 하이브리드", "brand": "테슬라", "model": "사이버트럭", "body": "pickup", "grade": "rare"}, {"name": "테슬라 사이버트럭 AWD", "brand": "테슬라", "model": "사이버트럭", "body": "pickup", "grade": "rare"}, {"name": "포드 포커스 기본형", "brand": "포드", "model": "포커스", "body": "hatch", "grade": "common"}, {"name": "포드 포커스 모던", "brand": "포드", "model": "포커스", "body": "hatch", "grade": "common"}, {"name": "포드 몬데오 기본형", "brand": "포드", "model": "몬데오", "body": "sedan", "grade": "common"}, {"name": "포드 몬데오 모던", "brand": "포드", "model": "몬데오", "body": "sedan", "grade": "common"}, {"name": "포드 머스탱 하이브리드", "brand": "포드", "model": "머스탱", "body": "coupe", "grade": "rare"}, {"name": "포드 머스탱 AWD", "brand": "포드", "model": "머스탱", "body": "coupe", "grade": "rare"}, {"name": "포드 머스탱 GT 컴페티션", "brand": "포드", "model": "머스탱 GT", "body": "coupe", "grade": "legend"}, {"name": "포드 머스탱 GT 터보 S", "brand": "포드", "model": "머스탱 GT", "body": "coupe", "grade": "legend"}, {"name": "포드 머스탱 GT 블랙윙", "brand": "포드", "model": "머스탱 GT", "body": "coupe", "grade": "legend"}, {"name": "포드 머스탱 마하-E 기본형", "brand": "포드", "model": "머스탱 마하-E", "body": "suv", "grade": "common"}, {"name": "포드 머스탱 마하-E 모던", "brand": "포드", "model": "머스탱 마하-E", "body": "suv", "grade": "common"}, {"name": "포드 브롱코 기본형", "brand": "포드", "model": "브롱코", "body": "suv", "grade": "common"}, {"name": "포드 브롱코 모던", "brand": "포드", "model": "브롱코", "body": "suv", "grade": "common"}, {"name": "포드 익스플로러 기본형", "brand": "포드", "model": "익스플로러", "body": "suv", "grade": "common"}, {"name": "포드 익스플로러 모던", "brand": "포드", "model": "익스플로러", "body": "suv", "grade": "common"}, {"name": "포드 F-150 하이브리드", "brand": "포드", "model": "F-150", "body": "pickup", "grade": "rare"}, {"name": "포드 F-150 AWD", "brand": "포드", "model": "F-150", "body": "pickup", "grade": "rare"}, {"name": "포드 GT 컴페티션", "brand": "포드", "model": "GT", "body": "supercar", "grade": "legend"}, {"name": "포드 GT 터보 S", "brand": "포드", "model": "GT", "body": "supercar", "grade": "legend"}, {"name": "포드 GT 블랙윙", "brand": "포드", "model": "GT", "body": "supercar", "grade": "legend"}, {"name": "링컨 MKZ 기본형", "brand": "링컨", "model": "MKZ", "body": "sedan", "grade": "common"}, {"name": "링컨 MKZ 모던", "brand": "링컨", "model": "MKZ", "body": "sedan", "grade": "common"}, {"name": "링컨 콘티넨탈 기본형", "brand": "링컨", "model": "콘티넨탈", "body": "sedan", "grade": "common"}, {"name": "링컨 콘티넨탈 모던", "brand": "링컨", "model": "콘티넨탈", "body": "sedan", "grade": "common"}, {"name": "링컨 코세어 기본형", "brand": "링컨", "model": "코세어", "body": "suv", "grade": "common"}, {"name": "링컨 코세어 모던", "brand": "링컨", "model": "코세어", "body": "suv", "grade": "common"}, {"name": "링컨 노틸러스 기본형", "brand": "링컨", "model": "노틸러스", "body": "suv", "grade": "common"}, {"name": "링컨 노틸러스 모던", "brand": "링컨", "model": "노틸러스", "body": "suv", "grade": "common"}, {"name": "링컨 에비에이터 기본형", "brand": "링컨", "model": "에비에이터", "body": "suv", "grade": "common"}, {"name": "링컨 에비에이터 모던", "brand": "링컨", "model": "에비에이터", "body": "suv", "grade": "common"}, {"name": "링컨 네비게이터 기본형", "brand": "링컨", "model": "네비게이터", "body": "suv", "grade": "common"}, {"name": "링컨 네비게이터 모던", "brand": "링컨", "model": "네비게이터", "body": "suv", "grade": "common"}, {"name": "캐딜락 CT4 기본형", "brand": "캐딜락", "model": "CT4", "body": "sedan", "grade": "common"}, {"name": "캐딜락 CT4 모던", "brand": "캐딜락", "model": "CT4", "body": "sedan", "grade": "common"}, {"name": "캐딜락 CT5 기본형", "brand": "캐딜락", "model": "CT5", "body": "sedan", "grade": "common"}, {"name": "캐딜락 CT5 모던", "brand": "캐딜락", "model": "CT5", "body": "sedan", "grade": "common"}, {"name": "캐딜락 CT5-V 블랙윙 기본형", "brand": "캐딜락", "model": "CT5-V 블랙윙", "body": "sedan", "grade": "common"}, {"name": "캐딜락 CT5-V 블랙윙 모던", "brand": "캐딜락", "model": "CT5-V 블랙윙", "body": "sedan", "grade": "common"}, {"name": "캐딜락 XT4 기본형", "brand": "캐딜락", "model": "XT4", "body": "suv", "grade": "common"}, {"name": "캐딜락 XT4 모던", "brand": "캐딜락", "model": "XT4", "body": "suv", "grade": "common"}, {"name": "캐딜락 XT5 기본형", "brand": "캐딜락", "model": "XT5", "body": "suv", "grade": "common"}, {"name": "캐딜락 XT5 모던", "brand": "캐딜락", "model": "XT5", "body": "suv", "grade": "common"}, {"name": "캐딜락 에스컬레이드 기본형", "brand": "캐딜락", "model": "에스컬레이드", "body": "suv", "grade": "common"}, {"name": "캐딜락 에스컬레이드 모던", "brand": "캐딜락", "model": "에스컬레이드", "body": "suv", "grade": "common"}, {"name": "지프 레니게이드 기본형", "brand": "지프", "model": "레니게이드", "body": "suv", "grade": "common"}, {"name": "지프 레니게이드 모던", "brand": "지프", "model": "레니게이드", "body": "suv", "grade": "common"}, {"name": "지프 컴패스 기본형", "brand": "지프", "model": "컴패스", "body": "suv", "grade": "common"}, {"name": "지프 컴패스 모던", "brand": "지프", "model": "컴패스", "body": "suv", "grade": "common"}, {"name": "지프 체로키 기본형", "brand": "지프", "model": "체로키", "body": "suv", "grade": "common"}, {"name": "지프 체로키 모던", "brand": "지프", "model": "체로키", "body": "suv", "grade": "common"}, {"name": "지프 그랜드 체로키 기본형", "brand": "지프", "model": "그랜드 체로키", "body": "suv", "grade": "common"}, {"name": "지프 그랜드 체로키 모던", "brand": "지프", "model": "그랜드 체로키", "body": "suv", "grade": "common"}, {"name": "지프 랭글러 기본형", "brand": "지프", "model": "랭글러", "body": "suv", "grade": "common"}, {"name": "지프 랭글러 모던", "brand": "지프", "model": "랭글러", "body": "suv", "grade": "common"}, {"name": "지프 글래디에이터 하이브리드", "brand": "지프", "model": "글래디에이터", "body": "pickup", "grade": "rare"}, {"name": "지프 글래디에이터 AWD", "brand": "지프", "model": "글래디에이터", "body": "pickup", "grade": "rare"}, {"name": "볼보 S60 하이브리드", "brand": "볼보", "model": "S60", "body": "sedan", "grade": "rare"}, {"name": "볼보 S60 AWD", "brand": "볼보", "model": "S60", "body": "sedan", "grade": "rare"}, {"name": "볼보 S90 하이브리드", "brand": "볼보", "model": "S90", "body": "sedan", "grade": "rare"}, {"name": "볼보 S90 AWD", "brand": "볼보", "model": "S90", "body": "sedan", "grade": "rare"}, {"name": "볼보 V60 하이브리드", "brand": "볼보", "model": "V60", "body": "wagon", "grade": "rare"}, {"name": "볼보 V60 AWD", "brand": "볼보", "model": "V60", "body": "wagon", "grade": "rare"}, {"name": "볼보 V90 하이브리드", "brand": "볼보", "model": "V90", "body": "wagon", "grade": "rare"}, {"name": "볼보 V90 AWD", "brand": "볼보", "model": "V90", "body": "wagon", "grade": "rare"}, {"name": "볼보 XC40 하이브리드", "brand": "볼보", "model": "XC40", "body": "suv", "grade": "rare"}, {"name": "볼보 XC40 AWD", "brand": "볼보", "model": "XC40", "body": "suv", "grade": "rare"}, {"name": "볼보 XC60 하이브리드", "brand": "볼보", "model": "XC60", "body": "suv", "grade": "rare"}, {"name": "볼보 XC60 AWD", "brand": "볼보", "model": "XC60", "body": "suv", "grade": "rare"}, {"name": "볼보 XC90 하이브리드", "brand": "볼보", "model": "XC90", "body": "suv", "grade": "rare"}, {"name": "볼보 XC90 AWD", "brand": "볼보", "model": "XC90", "body": "suv", "grade": "rare"}, {"name": "볼보 EX30 하이브리드", "brand": "볼보", "model": "EX30", "body": "suv", "grade": "rare"}, {"name": "볼보 EX30 AWD", "brand": "볼보", "model": "EX30", "body": "suv", "grade": "rare"}, {"name": "푸조 208 기본형", "brand": "푸조", "model": "208", "body": "hatch", "grade": "common"}, {"name": "푸조 208 모던", "brand": "푸조", "model": "208", "body": "hatch", "grade": "common"}, {"name": "푸조 308 기본형", "brand": "푸조", "model": "308", "body": "hatch", "grade": "common"}, {"name": "푸조 308 모던", "brand": "푸조", "model": "308", "body": "hatch", "grade": "common"}, {"name": "푸조 408 하이브리드", "brand": "푸조", "model": "408", "body": "coupe", "grade": "rare"}, {"name": "푸조 408 AWD", "brand": "푸조", "model": "408", "body": "coupe", "grade": "rare"}, {"name": "푸조 508 기본형", "brand": "푸조", "model": "508", "body": "sedan", "grade": "common"}, {"name": "푸조 508 모던", "brand": "푸조", "model": "508", "body": "sedan", "grade": "common"}, {"name": "푸조 2008 기본형", "brand": "푸조", "model": "2008", "body": "suv", "grade": "common"}, {"name": "푸조 2008 모던", "brand": "푸조", "model": "2008", "body": "suv", "grade": "common"}, {"name": "푸조 3008 기본형", "brand": "푸조", "model": "3008", "body": "suv", "grade": "common"}, {"name": "푸조 3008 모던", "brand": "푸조", "model": "3008", "body": "suv", "grade": "common"}, {"name": "푸조 5008 기본형", "brand": "푸조", "model": "5008", "body": "suv", "grade": "common"}, {"name": "푸조 5008 모던", "brand": "푸조", "model": "5008", "body": "suv", "grade": "common"}, {"name": "미니 쿠퍼 3도어 기본형", "brand": "미니", "model": "쿠퍼 3도어", "body": "hatch", "grade": "common"}, {"name": "미니 쿠퍼 3도어 모던", "brand": "미니", "model": "쿠퍼 3도어", "body": "hatch", "grade": "common"}, {"name": "미니 쿠퍼 5도어 기본형", "brand": "미니", "model": "쿠퍼 5도어", "body": "hatch", "grade": "common"}, {"name": "미니 쿠퍼 5도어 모던", "brand": "미니", "model": "쿠퍼 5도어", "body": "hatch", "grade": "common"}, {"name": "미니 컨버터블 하이브리드", "brand": "미니", "model": "컨버터블", "body": "roadster", "grade": "rare"}, {"name": "미니 컨버터블 AWD", "brand": "미니", "model": "컨버터블", "body": "roadster", "grade": "rare"}, {"name": "미니 클럽맨 하이브리드", "brand": "미니", "model": "클럽맨", "body": "wagon", "grade": "rare"}, {"name": "미니 클럽맨 AWD", "brand": "미니", "model": "클럽맨", "body": "wagon", "grade": "rare"}, {"name": "미니 컨트리맨 기본형", "brand": "미니", "model": "컨트리맨", "body": "suv", "grade": "common"}, {"name": "미니 컨트리맨 모던", "brand": "미니", "model": "컨트리맨", "body": "suv", "grade": "common"}, {"name": "미니 JCW 기본형", "brand": "미니", "model": "JCW", "body": "hatch", "grade": "common"}, {"name": "미니 JCW 모던", "brand": "미니", "model": "JCW", "body": "hatch", "grade": "common"}, {"name": "랜드로버 디스커버리 스포츠 기본형", "brand": "랜드로버", "model": "디스커버리 스포츠", "body": "suv", "grade": "common"}, {"name": "랜드로버 디스커버리 스포츠 모던", "brand": "랜드로버", "model": "디스커버리 스포츠", "body": "suv", "grade": "common"}, {"name": "랜드로버 디스커버리 기본형", "brand": "랜드로버", "model": "디스커버리", "body": "suv", "grade": "common"}, {"name": "랜드로버 디스커버리 모던", "brand": "랜드로버", "model": "디스커버리", "body": "suv", "grade": "common"}, {"name": "랜드로버 디펜더 기본형", "brand": "랜드로버", "model": "디펜더", "body": "suv", "grade": "common"}, {"name": "랜드로버 디펜더 모던", "brand": "랜드로버", "model": "디펜더", "body": "suv", "grade": "common"}, {"name": "랜드로버 레인지로버 이보크 기본형", "brand": "랜드로버", "model": "레인지로버 이보크", "body": "suv", "grade": "common"}];
 const gradeNames={common:"일반",rare:"레어",epic:"에픽",legend:"레전드",mythic:"신화"};
-const rank={common:1,rare:2,epic:3,legend:4,mythic:5};
-let state=JSON.parse(localStorage.getItem("carGachaV3State")||'{"pulls":0,"owned":{},"history":[]}');
+const gradeRank={common:1,rare:2,epic:3,legend:4,mythic:5};
+const gradePrice={common:18000000,rare:42000000,epic:85000000,legend:220000000,mythic:900000000};
+const colors=["펄 화이트","팬텀 블랙","실버 메탈릭","쥐색","딥 블루","레드","브리티시 레이싱 그린","노란색","애매한 카키","랩핑 제거 전 색상 불명","보라색 랩핑","무광 회색","청록색","샴페인 골드"];
+const dealers=["김딜러","박실장","최부장","허위매물연구소","강남 매매단지 7번 상사","형 믿고 가는 모터스","무사고라고했지무사고는아닌모터스","차갤 인증 상사"];
+const dealerLines=[
+"형, 이건 내가 타려고 빼둔 차야.","사고는 있는데 사고차는 아니야.","전 차주가 정말 얌전하게 탔어. 서킷만 빼고.",
+"오늘 계약하면 방향제 하나 더 드릴게.","성능기록부보다 내 눈을 믿어.","이 차는 매물로 나온 게 기적이야.",
+"방금 다른 손님도 보러 온다고 했어.","키만 돌려봐. 경고등은 원래 켜지는 거야.","가격은 비싸도 수리비는 더 비쌀 수 있어.",
+"사진이랑 색이 다른 건 조명 탓이야.","보험이력은 숫자일 뿐이고 감성이 중요해.","형 차 보는 눈 있네. 이걸 고르다니."
+];
+const verdicts={
+good:["이건 고민하면 다음 사람이 가져간다","오늘 안 사면 내일 후회한다","차갤 일동 기립박수","딜러가 가격을 잘못 올린 것 같다","실매물인지부터 의심해야 한다","계약서부터 쓰고 질문은 나중에","전차주에게 감사패를 줘야 한다","정비소 사장도 아쉬워할 매물","이 정도면 가족에게 자랑 가능","차갤에서도 댓글이 평화로울 매물","보험사 직원이 할 일이 없다","사진보다 실물이 더 좋은 희귀 사례"],
+mid:["가격만 맞으면 한 번은 보러 간다","정비비 300만 원 빼주면 생각한다","딜러 말 절반만 믿고 고민 가능","이성은 말리는데 감성은 계약 중이다","보험이력 한 번 더 조회하고 결정","친구에게 추천은 못 하지만 나는 고민한다","시승 후 경고등 개수로 판단하자","괜찮아 보이는데 괜찮은 게 더 수상하다","계약금은 보류, 견적서는 준비","한 번쯤은 차갤에 물어볼 매물","딜러가 조용하면 오히려 불안하다","주말에만 탈 거면 감당 가능"],
+bad:["딜러가 먼저 웃는 매물","빛 좋은 개살구 확정","차값보다 정비비가 더 무섭다","이건 차가 아니라 프로젝트카다","가져오는 순간 정비소 VIP 확정","폐차장이 더 관심 가질 매물","삼각별보다 전손 이력이 더 빛난다","시승보다 견인차 번호부터 저장하자","싸다고 샀다가 집안 분위기까지 침수된다","차갤에 올리면 댓글 300개 보장","72개월 할부보다 수리 기간이 길다","이 차의 진짜 옵션은 보험사 직원이다","차량이 아니라 교훈을 구매하는 매물","내 차가 아니라 정비소 차가 될 예정","딜러와 연락이 끊기기 전에 도망쳐라"]
+};
 
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const data={
+ownerGood:["할아버지 1인 신조","정비사 1인 신조","대표이사 의전차","주말 세컨카","지하주차장 보관","세차장 사장 관리차","자동차 동호회 관리광 소유","장거리 출퇴근 1인 신조","비흡연 개인 소유","센터 직원 가족 소유"],
+ownerMid:["직장인 2대 차주","법인 임원 운행","차갤 고닉 소유","동호회 공동구매 출신","대리운전 기사 소유","유튜버 리뷰 차량","주말 카페 투어용","전 차주가 튜닝샵 단골","가족 공동 운행","렌트 후 개인 인수"],
+ownerBad:["20대 카푸어 4대 차주","렌터카 법인 다수 이용","택시 부활 이력","배달업 전용 운행","드리프트 동호회 공용차","서킷 체험차","침수 지역 장기 주차","압류 해제 당일 매물","명의 이전 9회","전 차주 연락 두절"],
+accGood:["완전 무사고","단순교환 없음","골격 손상 없음","보험처리 0원","외판 도색 없음","성능기록부와 실차 일치","범퍼 생활기스만 존재","차대번호 주변 깨끗","하부 충격 흔적 없음","에어백 전개 이력 없음"],
+accMid:["범퍼 단순교환 1회","문짝 판금 2회","주차장 접촉 사고","보험처리 2회","외판 도색 일부","휀더 교환 1회","현금 수리 이력 의심","문콕 다수","유리 교환 1회","하부 스크래치 존재"],
+accBad:["전손 처리 이력","사고 6회·교환 11판","침수 전손 후 복원 의심","차대번호 주변 용접 흔적","에어백 4개 전개","골격 교환 다수","화재 보험 이력","전면부 반파 복원","후면부 절단 용접","보험가액보다 수리비가 높았음"],
+maintGood:["엔진오일 5천km 교체","소모품 전부 교체 완료","타이어 4짝 신품","정비내역서 4cm 두께","브레이크 신품","냉각계통 예방정비 완료","미션오일 정기 교체","배터리 최근 교환","누유 없음","에어컨 북극급"],
+maintMid:["센터 방문 이력 다수","미션오일 교체 시기 임박","타이어 40% 잔존","브레이크 소음 약간","하체 부싱 교환 권장","냉간 시 소음 있음","배터리 상태 보통","에어컨 냄새 약간","경고등 삭제 이력","엔진룸 세척 과다"],
+maintBad:["엔진 보링 완료","미션 슬립 증상","냉각수 누수","오일 누유 다수","경고등 상시 점등","타이어 네 짝 브랜드 다름","브레이크 한계치","에어컨 컴프레서 사망","DPF 경고 반복","하체 잡소리 종합세트"],
+tuneGood:["완전 순정","정품 풀옵션","N 퍼포먼스 순정 파츠","순정 희귀색","제조사 인증 액세서리","구조변경 완료","순정 휠 보관","PPF 시공","블랙박스 최신형","썬팅 상태 양호"],
+tuneMid:["맵핑 1단계","사제 앰비언트","배기음 약간 큼","랩핑 차량","다운스프링 장착","대형 휠 장착","안드로이드 올인원","사제 오디오","스포일러 장착","튜닝 내역 일부 미상"],
+tuneBad:["팝콘맵 과다","구조변경 미완료","에어서스 누기","휠 네 짝 모두 다름","배선 절단 흔적","불법 LED 다수","촉매 제거","차고 높이 지하주차장 진입 불가","ECU 복구 불가","튜닝샵도 책임 거부"],
+useGood:["고속도로 장거리 위주","주말 세컨카 운행","출고 비닐 일부 잔존","실내 금연","겨울철 실내 보관","세차 주 1회","정속 주행 위주","차박 이력 없음","반려동물 탑승 없음","염화칼슘 즉시 세척"],
+useMid:["도심 출퇴근 위주","차박 12회","반려견 동승","서킷 3회","고속도로와 시내 혼합","주차장 기둥과 친분 있음","캠핑 장비 상시 적재","눈길 운행 다수","출퇴근 왕복 100km","대리기사 운행 다수"],
+useBad:["택시 부활","침수 의심·방향제 9개","드리프트 연습차","서킷 상시 운행","배달 전용","겨울철 염화칼슘 방치","공사장 출퇴근","오프로드 과격 주행","실내 흡연 흔적 심함","해안가 장기 방치"],
+paperGood:["압류·저당 없음","키 2개 보유","등록증 상태 깨끗","성능기록부 일치","정비 영수증 완비","리스 완납 확인","세금 체납 없음","자동차 검사 정상","리콜 조치 완료","제조사 보증 잔존"],
+paperMid:["키 1개만 보유","압류 해제 완료","리스 승계 이력","검사 유효기간 임박","정비 영수증 일부 분실","등록증 재발급 이력","보증 만료 직전","번호판 교체 이력","소유권 이전 당일 매물","자동차 검사 조건부 통과"],
+paperBad:["성능기록부 일부 누락","딜러가 서류 설명 중 눈을 피함","계약서 특약 17개","압류 해제 미확인","저당권 다수","차대번호 불일치 의심","검사 불합격 이력","리콜 미조치","등록원부 열람 거부","계약 직전 가격 변경"],
+electronicsGood:["전자장비 정상","ADAS 정상 작동","내비·카플레이 정상","스마트키 2개","열선·통풍 완벽","선루프 누수 없음","카메라 화질 양호","오디오 정상","충전 시스템 정상","계기판 픽셀 불량 없음"],
+electronicsMid:["후방카메라 흐림","센서 간헐 오류","스마트키 배터리 약함","내비 업데이트 필요","선루프 소음","통풍시트 한쪽 약함","오디오 잡음 약간","충전속도 편차","계기판 잔상","블루투스 끊김"],
+electronicsBad:["ADAS 경고 상시","선루프 누수","스마트키 인식 불량","후방카메라 사망","계기판 주행거리 의심","전기차 배터리 열화 심함","충전 불가 이력","오디오 전체 먹통","시트 모터 고장","배선 합선 흔적"],
+dealerGood:["판매자 설명과 실차 일치","가격 협상 가능","성능보증 가입 가능","시승 충분히 제공","정비소 동행 허용","환불 특약 가능","보험이력 즉시 공개","하부 리프트 확인 허용","추가 비용 없음","매도비 합리적"],
+dealerMid:["가격 협상 어려움","시승 5분만 가능","매도비 별도","정비소 동행은 계약 후 가능","보험이력 일부만 공개","오늘 계약 시 할인","다른 손님 대기 중 주장","전화 설명과 현장 설명 약간 다름","현금 결제 선호","차량 위치가 다른 단지"],
+dealerBad:["허위매물 가능성","방금 계약됐다고 함","광고 가격과 현장 가격 다름","차량 소재 불명","시승 거부","보험이력 공개 거부","계약금부터 요구","딜러 연락처가 계속 바뀜","사진과 다른 차량 등장","출고 직전 추가금 요구"]
+};
 
-function chooseGrade(){
- const r=Math.random()*100;
- if(r<1)return"mythic"; if(r<6)return"legend"; if(r<19)return"epic"; if(r<45)return"rare"; return"common";
+let state=JSON.parse(localStorage.getItem("chagael35")||'{"coins":30000000,"pulls":0,"owned":{},"history":[],"pity":0,"daily":""}');
+let currentCar=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function money(n){return n.toLocaleString("ko-KR")+"원"}
+function gradeRoll(){
+ if(state.pity>=49)return Math.random()<.2?"mythic":"legend";
+ const r=Math.random()*100;if(r<.7)return"mythic";if(r<5)return"legend";if(r<17)return"epic";if(r<43)return"rare";return"common";
 }
-function randomReport(pool){const x=pick(pool);return{text:x[0],type:x[1]}}
+function choose(type){
+ const kind=Math.random();let key=kind<.36?type+"Good":kind<.69?type+"Mid":type+"Bad";
+ const cls=key.endsWith("Good")?"good":key.endsWith("Bad")?"bad":"mid";
+ return {text:pick(data[key]),type:cls};
+}
+function svgCar(car,color){
+ const body=car.body;const wheelY=175;let path;
+ if(body==="suv"||body==="pickup"||body==="van") path="M55 150 L80 95 Q100 70 155 68 L255 70 Q300 74 325 112 L360 137 L360 172 L45 172 Z";
+ else if(body==="supercar"||body==="hypercar"||body==="coupe"||body==="roadster") path="M45 154 L88 126 Q145 82 242 92 Q300 98 342 142 L370 154 L360 174 L38 174 Z";
+ else if(body==="hatch") path="M45 151 L80 98 Q112 72 196 72 L273 82 Q315 95 342 140 L365 151 L358 174 L38 174 Z";
+ else if(body==="classic") path="M48 150 L86 105 Q126 78 218 82 L292 96 Q325 112 344 142 L365 151 L358 174 L40 174 Z";
+ else path="M45 151 L88 106 Q127 76 220 78 L292 91 Q325 108 347 142 L370 151 L360 174 L38 174 Z";
+ const svg=`<svg viewBox="0 0 410 235" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="bg" x1="0" x2="1"><stop stop-color="#293750"/><stop offset="1" stop-color="#0d121b"/></linearGradient><filter id="s"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-opacity=".6"/></filter></defs>
+ <rect width="410" height="235" fill="url(#bg)"/><circle cx="330" cy="42" r="58" fill="#ffffff0f"/><path d="M0 190 Q160 168 410 190 V235 H0Z" fill="#0a0d12"/>
+ <g filter="url(#s)"><path d="${path}" fill="${color}" stroke="#ffffff55" stroke-width="3"/><path d="M102 112 Q135 84 215 86 L274 97 L304 128 L91 128Z" fill="#101722" opacity=".92"/>
+ <circle cx="105" cy="${wheelY}" r="30" fill="#080a0e" stroke="#717a88" stroke-width="7"/><circle cx="105" cy="${wheelY}" r="11" fill="#cbd4df"/>
+ <circle cx="309" cy="${wheelY}" r="30" fill="#080a0e" stroke="#717a88" stroke-width="7"/><circle cx="309" cy="${wheelY}" r="11" fill="#cbd4df"/>
+ <rect x="50" y="145" width="25" height="10" rx="5" fill="#fff5a8"/><rect x="338" y="145" width="22" height="10" rx="5" fill="#ff6f6f"/></g>
+ <text x="205" y="35" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">${car.brand}</text>
+ <text x="205" y="218" text-anchor="middle" fill="#dce5f2" font-size="14">${car.model}</text></svg>`;
+ return svg;
+}
+function particles(){let s="";for(let i=0;i<38;i++)s+=`<i class="particle" style="left:${Math.random()*100}%;animation-delay:${Math.random()*.5}s;animation-duration:${1.1+Math.random()*1.2}s"></i>`;return s}
 function makeCar(){
- const grade=chooseGrade(), car=pick(cars.filter(c=>c.grade===grade));
- const colors=["흰색","검정","은색","쥐색","진주색","빨강","파랑","아일 오브 맨 그린","택시 노랑","애매한 카키","랩핑 벗기면 모름","브론즈 메탈릭","보라색 랩핑"];
- let rows=[
-  ["소유 이력",randomReport(reportPools.owner)],
-  ["사고·보험",randomReport(reportPools.accident)],
-  ["정비 상태",randomReport(reportPools.maintenance)],
-  ["튜닝 상태",randomReport(reportPools.tuning)],
-  ["사용 이력",randomReport(reportPools.usage)],
-  ["서류 상태",randomReport(reportPools.paper)]
- ];
- if(car.p>=4 && Math.random()<.42){
-   const idx=Math.floor(Math.random()*rows.length);
-   const bads=[...reportPools.owner,...reportPools.accident,...reportPools.maintenance,...reportPools.tuning,...reportPools.usage,...reportPools.paper].filter(x=>x[1]==="bad");
-   const b=pick(bads); rows[idx]=[rows[idx][0],{text:b[0],type:"bad"}];
- }
- const score=rows.reduce((s,r)=>s+(r[1].type==="good"?1:r[1].type==="bad"?-1:0),0);
- const conditionType=score>=3?"good":score<=-2?"bad":"mid";
- const km=Math.floor(Math.random()*260000), color=pick(colors);
- const dup=!!state.owned[car.name]; state.owned[car.name]=(state.owned[car.name]||0)+1;
- return {...car,rows,conditionType,km,color,dup,count:state.owned[car.name]};
-}
-function particles(){
- let html="";
- for(let i=0;i<34;i++){
-   const left=Math.random()*100, delay=Math.random()*.5, dur=1.1+Math.random()*1.2;
-   html+=`<i class="particle" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s"></i>`;
- }
- return html;
+ const grade=gradeRoll(),pool=cars.filter(c=>c.grade===grade),car={...pick(pool)};
+ const report=[["소유 이력",choose("owner")],["사고·보험",choose("acc")],["정비 상태",choose("maint")],["튜닝 상태",choose("tune")],["사용 이력",choose("use")],["서류 상태",choose("paper")],["전자장비",choose("electronics")],["딜러 신뢰도",choose("dealer")]];
+ const score=report.reduce((s,r)=>s+(r[1].type==="good"?1:r[1].type==="bad"?-1:0),0);
+ car.condition=score>=4?"good":score<=-3?"bad":"mid";car.report=report;car.color=pick(colors);car.km=Math.floor(Math.random()*280000);car.year=1998+Math.floor(Math.random()*29);car.dealer=pick(dealers);car.line=pick(dealerLines);
+ car.price=Math.max(3000000,Math.floor((gradePrice[grade]*(.45+Math.random()*.85))/100000)*100000);
+ return car;
 }
 async function startPull(){
- const btn=document.getElementById("pullBtn"), stage=document.getElementById("stage");
- btn.disabled=true;
- const car=makeCar();
- stage.className="stage";
- stage.innerHTML=`<div class="rays"></div><div class="glow"></div>${particles()}<div class="reveal"><div class="hype">스마트키를 인식했습니다...</div></div>`;
- await sleep(850);
-
- stage.className="stage flash";
- stage.innerHTML=`<div class="rays"></div><div class="glow"></div>${particles()}<div class="reveal">
- <div class="hype">${car.hype}</div><div class="silhouette"></div>
- <div style="color:#d6ddea;font-weight:800">보험이력 및 성능기록부 조회 중...</div></div>`;
- await sleep(1900);
-
- stage.className=car.grade==="mythic"?"stage rainbow":car.conditionType==="bad"?"stage shake":"stage";
- stage.innerHTML=`<div class="reveal"><div class="card ${car.grade}">
- <div class="grade">${gradeNames[car.grade]} 등급${car.dup?` · 중복 x${car.count}`:""}</div>
- <div class="name">${car.name}</div>
- <div class="meta">외장색: ${car.color}<br>주행거리: ${car.km.toLocaleString()}km</div>
- <div class="report">${car.rows.map(r=>`<div class="report-row ${r[1].type}"><b>${r[0]}</b> · ${r[1].text}</div>`).join("")}</div>
- <div class="verdict">${pick(verdicts[car.conditionType])}</div>
- </div></div>`;
-
- state.pulls++;
- state.history.unshift({name:car.name,grade:car.grade,verdict:pick(verdicts[car.conditionType])});
- state.history=state.history.slice(0,10);
- save();renderStats();renderHistory();
- await sleep(500);stage.classList.remove("rainbow");
- btn.disabled=false;
-}
-function renderStats(){
- const names=Object.keys(state.owned);let best=null;
- names.forEach(n=>{const c=cars.find(x=>x.name===n);if(c&&(!best||rank[c.grade]>rank[best.grade]))best=c});
- document.getElementById("pulls").textContent=state.pulls+"회";
- document.getElementById("owned").textContent=names.length+"대";
- document.getElementById("best").textContent=best?gradeNames[best.grade]:"없음";
-}
-function renderHistory(){
- const el=document.getElementById("history");
- el.innerHTML=state.history.length?state.history.map(x=>`<div class="history-item"><div><b>${x.name}</b><br><small>${x.verdict}</small></div><div>${gradeNames[x.grade]}</div></div>`).join(""):'<div class="empty">아직 출고 기록이 없습니다.</div>';
-}
-function save(){localStorage.setItem("carGachaV3State",JSON.stringify(state))}
-function resetGame(){
- if(confirm("뽑기 기록을 전부 초기화할까요?")){
-  state={pulls:0,owned:{},history:[]};save();
-  document.getElementById("stage").innerHTML='<div class="empty">기록이 초기화되었습니다.</div>';
-  renderStats();renderHistory();
+ if(state.coins<5000000){alert("코인이 부족합니다. 오늘의 딜러 지원금을 받아보세요.");return}
+ const btn=document.getElementById("pullBtn"),stage=document.getElementById("stage");btn.disabled=true;state.coins-=5000000;
+ const fake=Math.random()<.035;state.pulls++;state.pity++;
+ stage.className="stage";stage.innerHTML=`<div class="rays"></div><div class="glow"></div>${particles()}<div class="reveal"><div class="hype">중고차 단지 서버에 접속 중...</div><div class="dealer">딜러가 매물을 찾고 있습니다.</div></div>`;
+ await sleep(900);
+ stage.className="stage flash";stage.innerHTML=`<div class="rays"></div><div class="glow"></div>${particles()}<div class="reveal"><div class="hype">${fake?"조건 좋은 매물을 발견했습니다!":"광고 사진을 불러오는 중..."}</div><div class="dealer">보험이력 조회는 잠시 후 진행됩니다.</div></div>`;
+ await sleep(1700);
+ if(fake){
+  stage.className="stage shake";stage.innerHTML=`<div class="reveal"><div class="fake">허위매물 발견</div><div class="fake-sub">“죄송합니다. 방금 계약됐습니다.”<br>대신 월 29만 원이라고 적힌 다른 차량을 보여드립니다.<br><br><b>코인 500만원 증발</b></div></div>`;
+  state.history.unshift({name:"허위매물",grade:"common",v:"방금 계약됐습니다."});state.history=state.history.slice(0,15);save();render();btn.disabled=false;return
  }
+ const car=makeCar();currentCar=car;if(car.grade==="legend"||car.grade==="mythic")state.pity=0;
+ const colormap={"펄 화이트":"#ecebea","팬텀 블랙":"#17191d","실버 메탈릭":"#9ea6af","쥐색":"#5d626b","딥 블루":"#163f72","레드":"#a91f2b","브리티시 레이싱 그린":"#164c3c","노란색":"#d5a514","애매한 카키":"#69704b","랩핑 제거 전 색상 불명":"#774a8f","보라색 랩핑":"#67358a","무광 회색":"#595d63","청록색":"#1a7777","샴페인 골드":"#b79a68"};
+ const verdict=pick(verdicts[car.condition]);
+ stage.className=car.condition==="bad"?"stage shake":"stage";
+ stage.innerHTML=`<div class="reveal"><div class="card ${car.grade}"><div class="hero"><div class="vehicle-art">${svgCar(car,colormap[car.color]||"#555")}</div><div>
+ <div class="grade">${gradeNames[car.grade]} 등급 <span class="badge">${car.year}년식</span></div><div class="name">${car.name}</div>
+ <div class="meta">외장색: ${car.color}<br>주행거리: ${car.km.toLocaleString()}km<br>광고 가격: ${money(car.price)}</div>
+ <div class="dealerbox">${car.dealer}: “${car.line}”</div></div></div>
+ <div class="report">${car.report.map(r=>`<div class="row ${r[1].type}"><b>${r[0]}</b> · ${r[1].text}</div>`).join("")}</div>
+ <div class="verdict">${verdict}</div><div class="actions"><button class="small coin" onclick="keepCar()">차고에 보관</button><button class="small dark" onclick="sellCurrent()">즉시 되팔기</button></div></div></div>`;
+ car.verdict=verdict;state.history.unshift({name:car.name,grade:car.grade,v:verdict});state.history=state.history.slice(0,15);save();render();btn.disabled=false
 }
-renderStats();renderHistory();
+function keepCar(){if(!currentCar)return;state.owned[currentCar.name]=(state.owned[currentCar.name]||0)+1;save();render();alert("차고에 보관했습니다.");currentCar=null}
+function sellCurrent(){if(!currentCar)return;const factor=currentCar.condition==="good"?.82:currentCar.condition==="mid"?.58:.24;const gain=Math.floor(currentCar.price*factor/100000)*100000;state.coins+=gain;alert("딜러에게 "+money(gain)+"에 되팔았습니다.");currentCar=null;save();render()}
+function dailyBonus(){const d=new Date().toISOString().slice(0,10);if(state.daily===d){alert("오늘 지원금은 이미 받았습니다.");return}state.daily=d;state.coins+=15000000;save();render();alert("딜러 지원금 1,500만원을 받았습니다.")}
+function showTab(t){
+ const b=document.getElementById("below");
+ if(t==="collection"){const list=Object.entries(state.owned).sort((a,b)=>b[1]-a[1]);b.innerHTML=`<b>차량 도감 · ${list.length}/${cars.length}</b><div class="collection-grid">${list.length?list.map(x=>`<div class="collect"><b>${x[0]}</b><small>${x[1]}대 보유</small></div>`).join(""):'아직 보유 차량이 없습니다.'}</div>`}
+ else{b.innerHTML=`<b>최근 기록</b><div class="history-list">${state.history.length?state.history.map(x=>`<div class="history-item"><div><b>${x.name}</b><br><small>${x.v}</small></div><span>${gradeNames[x.grade]||""}</span></div>`).join(""):'기록 없음'}</div>`}
+}
+function render(){
+ document.getElementById("coins").textContent=money(state.coins);document.getElementById("pulls").textContent=state.pulls+"회";document.getElementById("owned").textContent=Object.keys(state.owned).length+"대";document.getElementById("pity").textContent=Math.max(0,50-state.pity)+"회";
+ let best=null;for(const n of Object.keys(state.owned)){const c=cars.find(x=>x.name===n);if(c&&(!best||gradeRank[c.grade]>gradeRank[best.grade]))best=c}document.getElementById("best").textContent=best?gradeNames[best.grade]:"없음";
+ showTab("history")
+}
+function save(){localStorage.setItem("chagael35",JSON.stringify(state))}
+function resetGame(){if(confirm("모든 코인·도감·기록을 초기화할까요?")){state={coins:30000000,pulls:0,owned:{},history:[],pity:0,daily:""};currentCar=null;save();render();document.getElementById("stage").innerHTML='<div class="empty">초기화되었습니다.</div>'}}
+render();
 </script>
 </body>
 </html>
